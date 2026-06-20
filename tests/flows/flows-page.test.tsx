@@ -52,15 +52,20 @@ describe("passive flow dashboard page", () => {
     expect(screen.getByLabelText(/Scenario type/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Scenario label or ticker/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Tracking AUM/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Current index weight/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Hypothetical index weight/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/^Price/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Average daily share volume/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Average daily dollar volume/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/Float-adjusted market cap/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Float shares/i)).toBeInTheDocument();
 
     for (const preset of ["0.25%", "0.50%", "1.00%", "3.00%", "5.00%"]) {
       expect(screen.getAllByText(preset).length).toBeGreaterThan(0);
     }
 
     expect(screen.getAllByText(/estimated passive demand/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/modeled shares/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/days of average share volume/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/days of average dollar volume/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/float absorption/i).length).toBeGreaterThan(0);
     expect(screen.getByText(/Charts need assumptions/i)).toBeInTheDocument();
@@ -169,7 +174,7 @@ describe("passive flow dashboard page", () => {
       ),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/does not provide AUM, liquidity, float, or market-cap assumptions/i),
+      screen.getByText(/does not provide AUM, liquidity, price, or float-share assumptions/i),
     ).toBeInTheDocument();
   });
 
@@ -189,17 +194,25 @@ describe("passive flow dashboard page", () => {
     fireEvent.change(screen.getByLabelText(/Hypothetical index weight/i), {
       target: { value: "1" },
     });
+    fireEvent.change(screen.getByLabelText(/^Price/i), {
+      target: { value: "100" },
+    });
+    fireEvent.change(screen.getByLabelText(/Average daily share volume/i), {
+      target: { value: "5000000" },
+    });
     fireEvent.change(screen.getByLabelText(/Average daily dollar volume/i), {
       target: { value: "250000000" },
     });
-    fireEvent.change(screen.getByLabelText(/Float-adjusted market cap/i), {
-      target: { value: "20000000000" },
+    fireEvent.change(screen.getByLabelText(/Float shares/i), {
+      target: { value: "200000000" },
     });
     fireEvent.change(screen.getByLabelText(/Optional notes/i), {
       target: { value: "Synthetic classroom assumption" },
     });
 
     expect(screen.getAllByText("$1.00B").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("10,000,000 shares").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("2.00 days").length).toBeGreaterThan(0);
     expect(screen.getAllByText("4.00 days").length).toBeGreaterThan(0);
     expect(screen.getAllByText("5.00%").length).toBeGreaterThan(0);
     expect(screen.getByText(/Modeled flow magnitude by weight scenario/i)).toBeInTheDocument();

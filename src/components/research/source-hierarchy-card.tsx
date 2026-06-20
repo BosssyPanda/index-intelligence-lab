@@ -1,3 +1,5 @@
+import { ResearchPanel } from "@/components/design/research-panel";
+
 type SourceHierarchyCardProps = {
   rank: number;
   title: string;
@@ -16,7 +18,7 @@ export function SourceHierarchyCard({
   limitation,
 }: SourceHierarchyCardProps) {
   return (
-    <article className="rounded-lg border border-border bg-surface p-5">
+    <ResearchPanel as="article" tone="elevated">
       <div className="flex items-start gap-4">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded border border-accent/40 bg-accent-soft font-mono text-sm text-accent">
           {rank}
@@ -42,6 +44,6 @@ export function SourceHierarchyCard({
           <dd className="mt-1 leading-6">{limitation}</dd>
         </div>
       </dl>
-    </article>
+    </ResearchPanel>
   );
 }

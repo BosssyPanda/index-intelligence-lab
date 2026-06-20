@@ -1,3 +1,5 @@
+import { ResearchPanel } from "@/components/design/research-panel";
+
 type SourceNoteProps = {
   title: string;
   source: string;
@@ -16,8 +18,8 @@ export function SourceNote({
   limitation,
 }: SourceNoteProps) {
   return (
-    <section className="rounded-lg border border-border bg-surface p-5">
-      <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
+    <ResearchPanel tone="elevated">
+      <p className="font-mono text-xs uppercase tracking-[0.16em] text-accent">
         Source note
       </p>
       <h2 className="mt-3 text-xl font-semibold">{title}</h2>
@@ -42,6 +44,6 @@ export function SourceNote({
       <p className="mt-4 border-t border-border pt-4 text-sm leading-6 text-muted">
         {limitation}
       </p>
-    </section>
+    </ResearchPanel>
   );
 }

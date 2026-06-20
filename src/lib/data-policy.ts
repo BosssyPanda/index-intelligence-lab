@@ -2,8 +2,10 @@ export const ALLOWED_SOURCE_TYPES = [
   "official_methodology",
   "etf_holdings_proxy",
   "issuer_filing_data",
+  "academic_research",
   "market_price_volume",
   "manual_csv_import",
+  "internal_project_reference",
 ] as const;
 
 export const REQUIRED_DATA_PROVENANCE_FIELDS = [
@@ -45,8 +47,12 @@ export const BANNED_FINANCE_LANGUAGE_EXAMPLES = [
   "undervalued",
   "overvalued",
   "guaranteed impact",
+  "guaranteed inclusion",
   "will rise",
   "will fall",
+  "will go up",
+  "will enter the index",
+  "exact passive demand",
 ] as const;
 
 export type AllowedSourceType = (typeof ALLOWED_SOURCE_TYPES)[number];

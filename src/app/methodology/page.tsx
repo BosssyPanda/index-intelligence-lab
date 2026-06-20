@@ -1,3 +1,4 @@
+import { ResearchPanel } from "@/components/design/research-panel";
 import { ComplianceLanguageTable } from "@/components/research/compliance-language-table";
 import { DataSourceTable } from "@/components/research/data-source-table";
 import { FormulaCard } from "@/components/research/formula-card";
@@ -34,7 +35,7 @@ function MethodologySection({
 }: MethodologySectionProps) {
   return (
     <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mb-5 max-w-3xl">
+      <div className="mb-6 max-w-3xl">
         <h2 className="text-2xl font-semibold tracking-normal sm:text-3xl">
           {title}
         </h2>
@@ -62,7 +63,7 @@ export default async function MethodologyPage() {
 
       <MethodologySection title="Methodology Overview">
         <div className="grid gap-5 lg:grid-cols-[1.15fr_0.85fr]">
-          <section className="rounded-lg border border-border bg-surface p-6">
+          <ResearchPanel tone="elevated">
             <h3 className="text-xl font-semibold">
               Educational market-structure research
             </h3>
@@ -79,7 +80,7 @@ export default async function MethodologyPage() {
               security and does not claim official licensed constituent or
               weight data unless that data is explicitly provided and licensed.
             </p>
-          </section>
+          </ResearchPanel>
           <LimitationBox
             tone="warning"
             title="Phase boundary"
@@ -114,30 +115,30 @@ export default async function MethodologyPage() {
         description="The project separates rule documents from holdings snapshots so future research cannot blur methodology, proxy exposure, and official licensed data."
       >
         <div className="grid gap-5 lg:grid-cols-3">
-          <section className="rounded-lg border border-border bg-surface p-5">
+          <ResearchPanel tone="elevated">
             <h3 className="text-lg font-semibold">Official methodology</h3>
             <p className="mt-3 text-sm leading-6 text-muted">
               Official methodology documents explain rules, weighting concepts,
               construction logic, review cadence, and discretion caveats. They
               do not provide a live constituent file inside this project.
             </p>
-          </section>
-          <section className="rounded-lg border border-border bg-surface p-5">
+          </ResearchPanel>
+          <ResearchPanel tone="elevated">
             <h3 className="text-lg font-semibold">Proxy snapshots</h3>
             <p className="mt-3 text-sm leading-6 text-muted">
               Public ETF holdings can approximate public index exposure for
               education, but they are proxy snapshots and are not official
               licensed index constituent or weight data.
             </p>
-          </section>
-          <section className="rounded-lg border border-border bg-surface p-5">
+          </ResearchPanel>
+          <ResearchPanel tone="elevated">
             <h3 className="text-lg font-semibold">Required provenance</h3>
             <p className="mt-3 text-sm leading-6 text-muted">
               Proxy snapshots must always show source, source URL or citation
               label, snapshot date, import date, and limitation note before
               being used in public-facing tables.
             </p>
-          </section>
+          </ResearchPanel>
         </div>
       </MethodologySection>
 

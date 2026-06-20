@@ -21,9 +21,17 @@ type WeightDistributionChartProps = {
 export function WeightDistributionChart({
   data,
 }: WeightDistributionChartProps) {
+  const tooltipStyle = {
+    background: "var(--surface)",
+    border: "1px solid var(--border)",
+    borderRadius: "var(--radius-md)",
+    color: "var(--foreground)",
+    boxShadow: "var(--shadow-subtle)",
+  };
+
   if (!data.canDisplayMetrics) {
     return (
-      <section className="rounded-lg border border-warning/40 bg-warning/10 p-5">
+      <section className="iil-warning p-5">
         <h2 className="text-xl font-semibold">Weight distribution needs review</h2>
         <p className="mt-2 text-sm leading-6 text-muted">
           The chart is blocked until the snapshot has valid decimal weights.
@@ -45,7 +53,7 @@ export function WeightDistributionChart({
   }));
 
   return (
-    <section className="rounded-lg border border-border bg-surface p-5">
+    <section className="iil-panel p-5">
       <h2 className="text-xl font-semibold">Weight distribution by rank</h2>
       <p className="mt-2 text-sm leading-6 text-muted">
         Top rows ranked by basket weight. Values use decimal weights displayed
@@ -57,30 +65,30 @@ export function WeightDistributionChart({
           statusLabel={data.statusLabel}
         />
       </div>
-      <div className="mt-5 h-72 min-h-72 w-full">
+      <div className="mt-5 h-72 min-h-72 w-full min-w-0 overflow-hidden">
         <ResponsiveContainer width="100%" height={288} minWidth={0}>
           <BarChart data={chartData} margin={{ left: 0, right: 8 }}>
-            <CartesianGrid stroke="rgba(143,161,181,0.18)" vertical={false} />
+            <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
             <XAxis
               dataKey="name"
-              stroke="#8fa1b5"
+              stroke="var(--chart-axis)"
               tickLine={false}
               label={{
                 value: "Rank",
                 position: "insideBottom",
                 offset: -4,
-                fill: "#8fa1b5",
+                fill: "var(--chart-axis)",
               }}
             />
             <YAxis
-              stroke="#8fa1b5"
+              stroke="var(--chart-axis)"
               tickLine={false}
               tickFormatter={(value) => formatPercent(Number(value), 0)}
               label={{
                 value: "% of basket",
                 angle: -90,
                 position: "insideLeft",
-                fill: "#8fa1b5",
+                fill: "var(--chart-axis)",
               }}
             />
             <Legend
@@ -98,17 +106,12 @@ export function WeightDistributionChart({
 
                 return ticker ? `Rank ${label}: ${ticker}` : `Rank ${label}`;
               }}
-              contentStyle={{
-                background: "#0f141c",
-                border: "1px solid #263241",
-                borderRadius: 8,
-                color: "#eef3f8",
-              }}
+              contentStyle={tooltipStyle}
             />
             <Bar
               dataKey="weight"
               name="Weight (% of basket)"
-              fill="#67e8d2"
+              fill="var(--chart-primary)"
               radius={[4, 4, 0, 0]}
             />
           </BarChart>

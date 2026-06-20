@@ -1,3 +1,5 @@
+import { DataTableFrame } from "@/components/design/data-table-frame";
+import { ResearchPanel } from "@/components/design/research-panel";
 import { calculateDrawdownImpact } from "@/lib/concentration";
 import type { ConcentrationDashboardData } from "@/lib/concentration-data";
 import { formatPercent } from "@/components/concentration/format";
@@ -12,8 +14,8 @@ const shocks = [-0.1, -0.2, -0.3];
 export function DrawdownStressTable({ data }: DrawdownStressTableProps) {
   if (!data.canDisplayMetrics) {
     return (
-      <section className="rounded-lg border border-warning/40 bg-warning/10 p-5">
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-warning">
+      <section className="iil-warning p-5">
+        <p className="iil-eyebrow text-warning">
           Scenario stress
         </p>
         <h2 className="mt-3 text-xl font-semibold">
@@ -46,9 +48,9 @@ export function DrawdownStressTable({ data }: DrawdownStressTableProps) {
   );
 
   return (
-    <section className="rounded-lg border border-border bg-surface p-5">
+    <ResearchPanel>
       <div className="max-w-3xl">
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
+        <p className="iil-eyebrow text-accent">
           Scenario stress
         </p>
         <h2 className="mt-3 text-xl font-semibold">
@@ -69,8 +71,8 @@ export function DrawdownStressTable({ data }: DrawdownStressTableProps) {
           statusLabel={data.statusLabel}
         />
       </div>
-      <div className="mt-5 overflow-x-auto">
-        <table className="min-w-[640px] border-collapse text-left text-sm">
+      <DataTableFrame className="mt-5" minWidth="640px">
+        <table className="w-full border-collapse text-left text-sm">
           <thead className="border-b border-border text-xs uppercase tracking-[0.16em] text-muted">
             <tr>
               <th className="px-3 py-3 font-medium">Group</th>
@@ -102,7 +104,7 @@ export function DrawdownStressTable({ data }: DrawdownStressTableProps) {
             ))}
           </tbody>
         </table>
-      </div>
-    </section>
+      </DataTableFrame>
+    </ResearchPanel>
   );
 }

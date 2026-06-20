@@ -12,11 +12,42 @@ async function loginAsAdmin(page: import("@playwright/test").Page) {
     .toBe(true);
 }
 
-async function expectNoDocumentOverflow(page: import("@playwright/test").Page) {
-  const hasHorizontalOverflow = await page.evaluate(
-    () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
-  );
-  expect(hasHorizontalOverflow).toBe(false);
+async function expectNoDocumentOverflow(
+  page: import("@playwright/test").Page,
+  label = page.url(),
+) {
+  const report = await page.evaluate(() => {
+    const viewportWidth = document.documentElement.clientWidth;
+    const documentWidth = document.documentElement.scrollWidth;
+    const offenders = Array.from(document.querySelectorAll("body *"))
+      .map((element) => {
+        const rect = element.getBoundingClientRect();
+
+        return {
+          tag: element.tagName.toLowerCase(),
+          className: element.getAttribute("class") ?? "",
+          text: (element.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 100),
+          left: Math.round(rect.left),
+          right: Math.round(rect.right),
+          width: Math.round(rect.width),
+        };
+      })
+      .filter((item) => item.right > viewportWidth || item.left < 0)
+      .sort((a, b) => b.right - a.right)
+      .slice(0, 8);
+
+    return {
+      viewportWidth,
+      documentWidth,
+      hasHorizontalOverflow: documentWidth > viewportWidth,
+      offenders,
+    };
+  });
+
+  expect(
+    report.hasHorizontalOverflow,
+    `${label} overflow report: ${JSON.stringify(report, null, 2)}`,
+  ).toBe(false);
 }
 
 const routes = [
@@ -139,6 +170,18 @@ test("research post remains readable on narrow viewport", async ({ page }) => {
   expect(hasHorizontalOverflow).toBe(false);
 });
 
+test("flagship dashboards avoid narrow viewport document overflow", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+
+  for (const route of ["/concentration", "/flows"]) {
+    await page.goto(route);
+    await expect(page.locator("h1")).toBeVisible();
+    await expectNoDocumentOverflow(page, route);
+  }
+});
+
 test("admin login protects dashboard and snapshot tools", async ({ page }) => {
   await page.goto("/admin");
   await expect(page).toHaveURL(/\/admin\/login\?next=%2Fadmin$/);
@@ -152,7 +195,8 @@ test("admin login protects dashboard and snapshot tools", async ({ page }) => {
   await loginAsAdmin(page);
   await expect(page.getByRole("heading", { name: "Admin Control Room" })).toBeVisible();
 
-  await page.goto("/admin/snapshots");
+  await page.goto("/admin/login?next=/admin/snapshots");
+  await loginAsAdmin(page);
   await expect(
     page.getByRole("heading", { name: "CSV holdings snapshot importer" }),
   ).toBeVisible();
@@ -186,7 +230,8 @@ test("admin pages remain usable on narrow viewport", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Logout" })).toBeVisible();
   await expectNoDocumentOverflow(page);
 
-  await page.goto("/admin/snapshots");
+  await page.goto("/admin/login?next=/admin/snapshots");
+  await loginAsAdmin(page);
   await expect(
     page.getByRole("heading", { name: "CSV holdings snapshot importer" }),
   ).toBeVisible();

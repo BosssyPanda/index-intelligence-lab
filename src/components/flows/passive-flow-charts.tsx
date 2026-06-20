@@ -25,7 +25,9 @@ function metricValue(row: PassiveFlowScenarioRow, metric: ChartMetric) {
 function metricLabel(row: PassiveFlowScenarioRow, metric: ChartMetric) {
   const formatted = formatPassiveFlowOutput({
     estimatedPassiveDemand: row.estimatedPassiveDemand,
+    passiveFlowShares: row.passiveFlowShares,
     daysToTrade: row.daysToTrade,
+    dollarVolumeDaysToTrade: row.dollarVolumeDaysToTrade,
     floatAbsorption: row.floatAbsorption,
   });
 
@@ -64,7 +66,7 @@ function BarChartPanel({
 
   return (
     <section
-      className="min-w-0 rounded-lg border border-border bg-surface p-5"
+      className="iil-panel p-5"
       aria-label={title}
     >
       <h2 className="text-xl font-semibold">{title}</h2>
@@ -108,7 +110,7 @@ function BarChartPanel({
 export function PassiveFlowCharts({ rows, canDisplay }: PassiveFlowChartsProps) {
   if (!canDisplay) {
     return (
-      <section className="rounded-lg border border-warning/40 bg-warning/10 p-5">
+      <section className="iil-warning p-5">
         <h2 className="text-xl font-semibold">Charts need assumptions</h2>
         <p className="mt-2 text-sm leading-6 text-muted">
           Add valid manual assumptions to render modeled demand, liquidity
@@ -128,15 +130,15 @@ export function PassiveFlowCharts({ rows, canDisplay }: PassiveFlowChartsProps) 
         colorClass="bg-accent"
       />
       <BarChartPanel
-        title="Days of average dollar volume"
-        description="Liquidity scale measure comparing modeled demand with average daily dollar volume."
+        title="Days of average share volume"
+        description="Liquidity scale measure comparing modeled shares with average daily share volume."
         rows={rows}
         metric="days"
         colorClass="bg-warning"
       />
       <BarChartPanel
         title="Float absorption by weight scenario"
-        description="Modeled demand as a share of the float-adjusted market cap assumption."
+        description="Modeled shares as a share of the float-shares assumption."
         rows={rows}
         metric="absorption"
         colorClass="bg-muted"

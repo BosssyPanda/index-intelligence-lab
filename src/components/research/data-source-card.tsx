@@ -1,3 +1,5 @@
+import { ResearchPanel } from "@/components/design/research-panel";
+import { StatusBadge } from "@/components/design/status-badge";
 import type { MethodologyDataSource } from "@/lib/methodology";
 
 type DataSourceCardProps = {
@@ -6,15 +8,13 @@ type DataSourceCardProps = {
 
 export function DataSourceCard({ source }: DataSourceCardProps) {
   return (
-    <article className="rounded-lg border border-border bg-surface p-5">
+    <ResearchPanel as="article" tone="elevated">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h3 className="text-lg font-semibold">{source.name}</h3>
           <p className="mt-1 text-sm text-muted">{source.publisher}</p>
         </div>
-        <span className="w-fit rounded border border-accent/30 bg-accent-soft px-2 py-1 font-mono text-[11px] uppercase tracking-[0.14em] text-accent">
-          {source.sourceType}
-        </span>
+        <StatusBadge tone="accent">{source.sourceType}</StatusBadge>
       </div>
       <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
         <div>
@@ -50,6 +50,6 @@ export function DataSourceCard({ source }: DataSourceCardProps) {
           {source.limitationNote}
         </p>
       </div>
-    </article>
+    </ResearchPanel>
   );
 }

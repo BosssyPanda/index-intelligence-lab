@@ -1,4 +1,6 @@
 import type { MethodologyRuleSourceMapItem } from "@/lib/methodology";
+import { ResearchPanel } from "@/components/design/research-panel";
+import { StatusBadge } from "@/components/design/status-badge";
 import { LimitationBox } from "@/components/research/limitation-box";
 
 type MethodologyRuleMatrixProps = {
@@ -43,12 +45,13 @@ export function MethodologyRuleMatrix({
           ];
 
           return (
-            <article
+            <ResearchPanel
+              as="article"
               key={index.id}
-              className="rounded-lg border border-border bg-surface p-5"
+              tone="elevated"
             >
               <div className="flex flex-col gap-2 border-b border-border pb-4">
-                <p className="font-mono text-xs uppercase tracking-[0.16em] text-accent">
+                <p className="iil-eyebrow text-accent">
                   {index.code}
                 </p>
                 <h3 className="text-xl font-semibold">{index.name}</h3>
@@ -72,12 +75,9 @@ export function MethodologyRuleMatrix({
                   <dd className="mt-2 flex flex-wrap gap-2">
                     {categories.length > 0 ? (
                       categories.map((category) => (
-                        <span
-                          key={category}
-                          className="rounded border border-border bg-surface-2 px-2 py-1 font-mono text-xs"
-                        >
+                        <StatusBadge key={category}>
                           {category}
-                        </span>
+                        </StatusBadge>
                       ))
                     ) : (
                       <span className="text-warning">
@@ -103,7 +103,7 @@ export function MethodologyRuleMatrix({
                       <p className="mt-1 text-sm leading-6 text-muted">
                         {rule.ruleSummary}
                       </p>
-                      <p className="mt-1 font-mono text-xs uppercase tracking-[0.14em] text-muted">
+                      <p className="mt-1 iil-eyebrow text-muted">
                         High-level public methodology - {rule.confidenceLevel}
                       </p>
                       <p className="mt-2 text-xs leading-5 text-muted">
@@ -118,7 +118,7 @@ export function MethodologyRuleMatrix({
                   </p>
                 )}
               </div>
-            </article>
+            </ResearchPanel>
           );
         })}
       </div>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ResearchPanel } from "@/components/design/research-panel";
 import type { ResearchPostStatus } from "@/lib/research";
 
 type ResearchArchiveFiltersProps = {
@@ -24,7 +25,7 @@ function filterHref(status?: string, tag?: string) {
 
 function filterClass(isActive: boolean) {
   return [
-    "rounded border px-3 py-2 text-sm transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+    "border px-3 py-2 text-sm transition duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
     isActive
       ? "border-accent/40 bg-accent-soft text-accent"
       : "border-border text-muted hover:bg-surface-2 hover:text-foreground",
@@ -42,11 +43,11 @@ export function ResearchArchiveFilters({
   const isAllTagsActive = !selectedTag;
 
   return (
-    <section
+    <ResearchPanel
+      as="section"
       aria-label="Research filters"
-      className="rounded-lg border border-border bg-surface p-5"
     >
-      <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
+      <p className="font-mono text-xs uppercase tracking-[0.16em] text-accent">
         Filters
       </p>
       <div className="mt-4 grid gap-4 lg:grid-cols-[0.55fr_1fr]">
@@ -99,6 +100,6 @@ export function ResearchArchiveFilters({
           </div>
         </div>
       </div>
-    </section>
+    </ResearchPanel>
   );
 }

@@ -155,6 +155,33 @@ describe("holdings snapshot import", () => {
     ]);
   });
 
+  it("rejects citation-label reuse with conflicting source metadata", async () => {
+    await importHoldingsSnapshot(buildImportPreview(csvForImport(), metadata()), metadata());
+    const conflictingMetadata = metadata({
+      snapshotDate: "2026-06-04",
+      sourceName: "Conflicting Phase 5 Test Source",
+      sourceUrl: "https://example.test/conflicting-source.csv",
+    });
+
+    await expect(
+      importHoldingsSnapshot(
+        buildImportPreview(csvForImport([39, 36, 25]), conflictingMetadata),
+        conflictingMetadata,
+      ),
+    ).rejects.toThrow(/citationLabel PHASE_5_TEST_SOURCE already exists/i);
+
+    const source = await prisma.dataSource.findUniqueOrThrow({
+      where: { citationLabel: `${SOURCE_PREFIX}SOURCE` },
+    });
+    const snapshots = await prisma.holdingSnapshot.findMany({
+      where: { proxyInstrumentTicker: `${PROXY_PREFIX}PROXY` },
+    });
+
+    expect(source.name).toBe("Phase 5 Test Source");
+    expect(source.url).toBe("https://example.test/phase-5-holdings.csv");
+    expect(snapshots).toHaveLength(1);
+  });
+
   it("does not create partial database rows after a failed import", async () => {
     const badMetadata = metadata({
       citationLabel: `${SOURCE_PREFIX}BAD`,

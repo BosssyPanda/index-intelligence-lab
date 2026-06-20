@@ -1,3 +1,7 @@
+import { EmptyState } from "@/components/design/empty-state";
+import { PageShell } from "@/components/design/page-shell";
+import { ResearchPanel } from "@/components/design/research-panel";
+import { MotionReveal } from "@/components/motion/motion-reveal";
 import { EditorialPolicyCard } from "@/components/research/editorial-policy-card";
 import { PageHeader } from "@/components/research/page-header";
 import { ResearchArchiveFilters } from "@/components/research/research-archive-filters";
@@ -49,11 +53,11 @@ export default async function ResearchPage({
         title="Research Archive"
         description="Original research notes on index rules, passive flows, concentration risk, and market-structure mechanics."
       />
-      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-10 sm:px-6 lg:px-8">
+      <PageShell className="grid gap-7">
         <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
           <EditorialPolicyCard />
-          <section className="rounded-lg border border-border bg-surface p-6">
-            <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
+          <ResearchPanel tone="elevated">
+            <p className="font-mono text-xs uppercase tracking-[0.16em] text-accent">
               Owner workflow
             </p>
             <h2 className="mt-3 text-xl font-semibold">Research workflow</h2>
@@ -66,7 +70,7 @@ export default async function ResearchPage({
               selection, assumption review, and publication approval. This
               project is not a black-box AI stock recommender.
             </p>
-          </section>
+          </ResearchPanel>
         </div>
 
         <ResearchArchiveFilters
@@ -89,19 +93,22 @@ export default async function ResearchPage({
           </div>
           {filteredPosts.length > 0 ? (
             <div className="grid gap-5 lg:grid-cols-2">
-              {filteredPosts.map((post) => (
-                <ResearchCard key={post.slug} post={post} />
+              {filteredPosts.map((post, index) => (
+                <MotionReveal key={post.slug} delay={index * 0.03}>
+                  <ResearchCard post={post} />
+                </MotionReveal>
               ))}
             </div>
           ) : (
-            <div className="rounded-lg border border-warning/40 bg-warning/10 p-5 text-sm leading-6 text-muted">
-              No research notes match the selected filters.
-            </div>
+            <EmptyState
+              title="No matching notes"
+              body="No research notes match the selected filters."
+            />
           )}
         </section>
 
-        <section className="rounded-lg border border-border bg-surface p-6">
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
+        <ResearchPanel tone="elevated">
+          <p className="font-mono text-xs uppercase tracking-[0.16em] text-accent">
             Provenance policy
           </p>
           <h2 className="mt-3 text-xl font-semibold">Source discipline</h2>
@@ -114,8 +121,8 @@ export default async function ResearchPage({
             <p>Methodology sources explain rules; they do not provide live constituent or weight files inside this project.</p>
             <p>Proxy holdings, if used later, must remain labeled as proxy snapshots with dates and limitations.</p>
           </div>
-        </section>
-      </div>
+        </ResearchPanel>
+      </PageShell>
     </div>
   );
 }

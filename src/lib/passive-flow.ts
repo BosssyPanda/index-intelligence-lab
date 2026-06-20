@@ -19,11 +19,14 @@ export type PassiveFlowInput = {
   scenarioType: PassiveFlowScenarioType;
   scenarioLabel?: string | null;
   trackingAum: NumericInput;
+  currentIndexWeightPercent?: NumericInput;
   indexWeightPercent?: NumericInput;
   oldIndexWeightPercent?: NumericInput;
   newIndexWeightPercent?: NumericInput;
+  price: NumericInput;
+  averageDailyVolume: NumericInput;
   averageDailyDollarVolume: NumericInput;
-  floatAdjustedMarketCap: NumericInput;
+  floatShares: NumericInput;
   notes?: string | null;
   selectedSnapshotId?: string | null;
 };
@@ -32,11 +35,14 @@ export type NormalizedPassiveFlowInput = {
   scenarioType: PassiveFlowScenarioType;
   scenarioLabel: string;
   trackingAum: number;
+  currentIndexWeight: number;
   indexWeight: number | null;
   oldIndexWeight: number | null;
   newIndexWeight: number | null;
+  price: number;
+  averageDailyVolume: number;
   averageDailyDollarVolume: number;
-  floatAdjustedMarketCap: number;
+  floatShares: number;
   notes: string;
   selectedSnapshotId: string | null;
 };
@@ -51,7 +57,9 @@ export type PassiveFlowScenarioRow = {
   weightPercent: number;
   weight: number;
   estimatedPassiveDemand: number;
+  passiveFlowShares: number;
   daysToTrade: number;
+  dollarVolumeDaysToTrade: number;
   floatAbsorption: number;
   daysToTradeSeverity: PassiveFlowSeverity;
   floatAbsorptionSeverity: PassiveFlowSeverity;
@@ -59,7 +67,9 @@ export type PassiveFlowScenarioRow = {
 
 export type PassiveFlowFormattedOutput = {
   estimatedPassiveDemand: string;
+  passiveFlowShares: string;
   daysToTrade: string;
+  dollarVolumeDaysToTrade: string;
   floatAbsorption: string;
 };
 
@@ -99,6 +109,12 @@ function assertPositive(value: number, label: string) {
 
   if (value <= 0) {
     throw new Error(`${label} must be greater than zero.`);
+  }
+}
+
+function assertFiniteNumber(value: number, label: string) {
+  if (!Number.isFinite(value)) {
+    throw new Error(`${label} must be a finite number.`);
   }
 }
 
@@ -152,24 +168,56 @@ export function calculatePassiveDemand(
   return trackingAum * indexWeight;
 }
 
+export function calculatePassiveFlowDollars(
+  trackedAssets: number,
+  targetWeight: number,
+  currentWeight: number,
+) {
+  assertNonNegative(trackedAssets, "tracked assets");
+  assertDecimalWeight(targetWeight, "target index weight");
+  assertDecimalWeight(currentWeight, "current index weight");
+
+  return trackedAssets * (targetWeight - currentWeight);
+}
+
+export function calculatePassiveFlowShares(
+  passiveFlowDollars: number,
+  price: number,
+) {
+  assertFiniteNumber(passiveFlowDollars, "passive flow dollars");
+  assertPositive(price, "price");
+
+  return passiveFlowDollars / price;
+}
+
 export function calculateDaysToTrade(
-  estimatedPassiveDemand: number,
+  passiveFlowDollars: number,
   averageDailyDollarVolume: number,
 ) {
-  assertNonNegative(estimatedPassiveDemand, "estimated passive demand");
+  assertFiniteNumber(passiveFlowDollars, "passive flow dollars");
   assertPositive(averageDailyDollarVolume, "average daily dollar volume");
 
-  return estimatedPassiveDemand / averageDailyDollarVolume;
+  return Math.abs(passiveFlowDollars) / averageDailyDollarVolume;
+}
+
+export function calculateShareVolumeDaysToTrade(
+  passiveFlowShares: number,
+  averageDailyVolume: number,
+) {
+  assertFiniteNumber(passiveFlowShares, "passive flow shares");
+  assertPositive(averageDailyVolume, "average daily share volume");
+
+  return Math.abs(passiveFlowShares) / averageDailyVolume;
 }
 
 export function calculateFloatAbsorption(
-  estimatedPassiveDemand: number,
-  floatAdjustedMarketCap: number,
+  passiveFlowShares: number,
+  floatShares: number,
 ) {
-  assertNonNegative(estimatedPassiveDemand, "estimated passive demand");
-  assertPositive(floatAdjustedMarketCap, "float-adjusted market cap");
+  assertFiniteNumber(passiveFlowShares, "passive flow shares");
+  assertPositive(floatShares, "float shares");
 
-  return estimatedPassiveDemand / floatAdjustedMarketCap;
+  return passiveFlowShares / floatShares;
 }
 
 export function calculateReweightingDemand(
@@ -177,18 +225,11 @@ export function calculateReweightingDemand(
   oldWeight: number,
   newWeight: number,
 ) {
-  assertNonNegative(trackingAum, "tracking AUM");
-  assertDecimalWeight(oldWeight, "old index weight");
-  assertDecimalWeight(newWeight, "new index weight");
-
-  return trackingAum * Math.abs(newWeight - oldWeight);
+  return calculatePassiveFlowDollars(trackingAum, newWeight, oldWeight);
 }
 
 export function calculateExitPressure(trackingAum: number, oldWeight: number) {
-  assertNonNegative(trackingAum, "tracking AUM");
-  assertDecimalWeight(oldWeight, "old index weight");
-
-  return trackingAum * oldWeight;
+  return calculatePassiveFlowDollars(trackingAum, 0, oldWeight);
 }
 
 export function classifyDaysToTradeSeverity(
@@ -214,17 +255,18 @@ export function classifyDaysToTradeSeverity(
 export function classifyFloatAbsorptionSeverity(
   floatAbsorption: number,
 ): PassiveFlowSeverity {
-  assertNonNegative(floatAbsorption, "float absorption");
+  assertFiniteNumber(floatAbsorption, "float absorption");
+  const absoluteFloatAbsorption = Math.abs(floatAbsorption);
 
-  if (floatAbsorption < 0.01) {
+  if (absoluteFloatAbsorption < 0.01) {
     return "Low";
   }
 
-  if (floatAbsorption < 0.05) {
+  if (absoluteFloatAbsorption < 0.05) {
     return "Moderate";
   }
 
-  if (floatAbsorption < 0.1) {
+  if (absoluteFloatAbsorption < 0.1) {
     return "Elevated";
   }
 
@@ -233,13 +275,17 @@ export function classifyFloatAbsorptionSeverity(
 
 export function calculateScenarioTable({
   trackingAum,
+  price,
+  averageDailyVolume,
   averageDailyDollarVolume,
-  floatAdjustedMarketCap,
+  floatShares,
   scenarioWeightsPercent = PASSIVE_FLOW_PRESET_WEIGHTS_PERCENT,
 }: {
   trackingAum: number;
+  price: number;
+  averageDailyVolume: number;
   averageDailyDollarVolume: number;
-  floatAdjustedMarketCap: number;
+  floatShares: number;
   scenarioWeightsPercent?: readonly number[];
 }): PassiveFlowScenarioRow[] {
   return scenarioWeightsPercent.map((weightPercent) => {
@@ -247,21 +293,35 @@ export function calculateScenarioTable({
       weightPercent,
       "scenario weight",
     );
-    const estimatedPassiveDemand = calculatePassiveDemand(trackingAum, weight);
-    const daysToTrade = calculateDaysToTrade(
+    const estimatedPassiveDemand = calculatePassiveFlowDollars(
+      trackingAum,
+      weight,
+      0,
+    );
+    const passiveFlowShares = calculatePassiveFlowShares(
+      estimatedPassiveDemand,
+      price,
+    );
+    const daysToTrade = calculateShareVolumeDaysToTrade(
+      passiveFlowShares,
+      averageDailyVolume,
+    );
+    const dollarVolumeDaysToTrade = calculateDaysToTrade(
       estimatedPassiveDemand,
       averageDailyDollarVolume,
     );
     const floatAbsorption = calculateFloatAbsorption(
-      estimatedPassiveDemand,
-      floatAdjustedMarketCap,
+      passiveFlowShares,
+      floatShares,
     );
 
     return {
       weightPercent,
       weight,
       estimatedPassiveDemand,
+      passiveFlowShares,
       daysToTrade,
+      dollarVolumeDaysToTrade,
       floatAbsorption,
       daysToTradeSeverity: classifyDaysToTradeSeverity(daysToTrade),
       floatAbsorptionSeverity:
@@ -275,8 +335,11 @@ export function validatePassiveFlowInputs(
 ): PassiveFlowValidation {
   const errors: string[] = [];
   let trackingAum = Number.NaN;
+  let currentIndexWeight = 0;
+  let price = Number.NaN;
+  let averageDailyVolume = Number.NaN;
   let averageDailyDollarVolume = Number.NaN;
-  let floatAdjustedMarketCap = Number.NaN;
+  let floatShares = Number.NaN;
   let indexWeight: number | null = null;
   let oldIndexWeight: number | null = null;
   let newIndexWeight: number | null = null;
@@ -306,6 +369,40 @@ export function validatePassiveFlowInputs(
     }
   }
 
+  if (
+    input.currentIndexWeightPercent !== null &&
+    input.currentIndexWeightPercent !== undefined &&
+    String(input.currentIndexWeightPercent).trim().length > 0
+  ) {
+    const parsedCurrentIndexWeight = capture(() =>
+      normalizePercentInputToDecimal(
+        input.currentIndexWeightPercent,
+        "current index weight",
+      ),
+    );
+    if (parsedCurrentIndexWeight !== null) {
+      currentIndexWeight = parsedCurrentIndexWeight;
+    }
+  }
+
+  const parsedPrice = capture(() => parseNumericInput(input.price, "price"));
+  if (parsedPrice !== null) {
+    price = parsedPrice;
+    if (price <= 0) {
+      errors.push("price must be greater than zero.");
+    }
+  }
+
+  const parsedAverageDailyVolume = capture(() =>
+    parseNumericInput(input.averageDailyVolume, "average daily share volume"),
+  );
+  if (parsedAverageDailyVolume !== null) {
+    averageDailyVolume = parsedAverageDailyVolume;
+    if (averageDailyVolume <= 0) {
+      errors.push("average daily share volume must be greater than zero.");
+    }
+  }
+
   const parsedAverageDailyDollarVolume = capture(() =>
     parseNumericInput(
       input.averageDailyDollarVolume,
@@ -319,13 +416,13 @@ export function validatePassiveFlowInputs(
     }
   }
 
-  const parsedFloatAdjustedMarketCap = capture(() =>
-    parseNumericInput(input.floatAdjustedMarketCap, "float-adjusted market cap"),
+  const parsedFloatShares = capture(() =>
+    parseNumericInput(input.floatShares, "float shares"),
   );
-  if (parsedFloatAdjustedMarketCap !== null) {
-    floatAdjustedMarketCap = parsedFloatAdjustedMarketCap;
-    if (floatAdjustedMarketCap <= 0) {
-      errors.push("float-adjusted market cap must be greater than zero.");
+  if (parsedFloatShares !== null) {
+    floatShares = parsedFloatShares;
+    if (floatShares <= 0) {
+      errors.push("float shares must be greater than zero.");
     }
   }
 
@@ -373,11 +470,14 @@ export function validatePassiveFlowInputs(
       scenarioType: input.scenarioType,
       scenarioLabel: String(input.scenarioLabel ?? "").trim(),
       trackingAum,
+      currentIndexWeight,
       indexWeight,
       oldIndexWeight,
       newIndexWeight,
+      price,
+      averageDailyVolume,
       averageDailyDollarVolume,
-      floatAdjustedMarketCap,
+      floatShares,
       notes: String(input.notes ?? "").trim(),
       selectedSnapshotId: input.selectedSnapshotId ?? null,
     },
@@ -413,17 +513,29 @@ function formatCurrency(value: number) {
 
 export function formatPassiveFlowOutput({
   estimatedPassiveDemand,
+  passiveFlowShares,
   daysToTrade,
+  dollarVolumeDaysToTrade,
   floatAbsorption,
 }: {
   estimatedPassiveDemand: number;
+  passiveFlowShares: number;
   daysToTrade: number;
+  dollarVolumeDaysToTrade: number;
   floatAbsorption: number;
 }): PassiveFlowFormattedOutput {
   return {
     estimatedPassiveDemand: formatCurrency(estimatedPassiveDemand),
+    passiveFlowShares: Number.isFinite(passiveFlowShares)
+      ? `${passiveFlowShares.toLocaleString(undefined, {
+          maximumFractionDigits: 0,
+        })} shares`
+      : "Not available",
     daysToTrade: Number.isFinite(daysToTrade)
       ? `${daysToTrade.toFixed(2)} days`
+      : "Not available",
+    dollarVolumeDaysToTrade: Number.isFinite(dollarVolumeDaysToTrade)
+      ? `${dollarVolumeDaysToTrade.toFixed(2)} days`
       : "Not available",
     floatAbsorption: Number.isFinite(floatAbsorption)
       ? `${(floatAbsorption * 100).toFixed(2)}%`
@@ -449,8 +561,9 @@ export function calculatePrimaryScenario(
     );
   }
 
-  return calculatePassiveDemand(
+  return calculatePassiveFlowDollars(
     input.trackingAum,
     requireScenarioWeight(input.indexWeight, "hypothetical index weight"),
+    input.currentIndexWeight,
   );
 }

@@ -1,12 +1,13 @@
 import { z } from "zod";
 import type { RawHoldingsCsvRow } from "@/lib/holdings-csv";
-import {
-  ALLOWED_SOURCE_TYPES,
-  type RequiredDataProvenanceField,
-} from "@/lib/data-policy";
+import { type RequiredDataProvenanceField } from "@/lib/data-policy";
 import { normalizeTicker, validateRequiredProvenance } from "@/lib/db-validation";
 
 export const IMPORTABLE_INDEX_CODES = ["SP500", "NDX100", "DJIA", "RUT2000"] as const;
+export const HOLDINGS_IMPORT_SOURCE_TYPES = [
+  "etf_holdings_proxy",
+  "manual_csv_import",
+] as const;
 
 export type ImportableIndexCode = (typeof IMPORTABLE_INDEX_CODES)[number];
 
@@ -59,7 +60,7 @@ const metadataSchema = z.object({
   proxyInstrumentTicker: z.string(),
   proxyInstrumentName: z.string(),
   sourceName: z.string(),
-  sourceType: z.enum(ALLOWED_SOURCE_TYPES),
+  sourceType: z.enum(HOLDINGS_IMPORT_SOURCE_TYPES),
   sourceUrl: z.string().optional().nullable(),
   citationLabel: z.string().optional().nullable(),
   snapshotDate: z.string(),

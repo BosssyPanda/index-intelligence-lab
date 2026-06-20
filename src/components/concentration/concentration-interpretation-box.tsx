@@ -9,8 +9,8 @@ export function ConcentrationInterpretationBox({
   data,
 }: ConcentrationInterpretationBoxProps) {
   return (
-    <section className="rounded-lg border border-border bg-surface p-5">
-      <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
+    <section className="iil-panel w-full max-w-full p-5">
+      <p className="iil-eyebrow text-accent">
         Interpretation
       </p>
       <h2 className="mt-3 text-xl font-semibold">
@@ -40,7 +40,7 @@ export function ConcentrationInterpretationBox({
         </p>
       </div>
       {data.validation.warnings.length > 0 ? (
-        <div className="mt-5 rounded border border-warning/40 bg-warning/10 p-4">
+        <div className="iil-warning mt-5 p-4">
           <p className="font-mono text-xs uppercase tracking-[0.18em] text-warning">
             Weight review warning
           </p>
@@ -52,7 +52,7 @@ export function ConcentrationInterpretationBox({
         </div>
       ) : null}
       {data.validation.errors.length > 0 ? (
-        <div className="mt-5 rounded border border-warning/40 bg-warning/10 p-4">
+        <div className="iil-warning mt-5 p-4">
           <p className="font-mono text-xs uppercase tracking-[0.18em] text-warning">
             Weight validation issue
           </p>
@@ -64,7 +64,7 @@ export function ConcentrationInterpretationBox({
         </div>
       ) : null}
       {data.calculationErrors.length > 0 ? (
-        <div className="mt-5 rounded border border-warning/40 bg-warning/10 p-4">
+        <div className="iil-warning mt-5 p-4">
           <p className="font-mono text-xs uppercase tracking-[0.18em] text-warning">
             Calculation blocked
           </p>

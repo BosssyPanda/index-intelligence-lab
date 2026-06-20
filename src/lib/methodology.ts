@@ -108,7 +108,7 @@ export const formulaReferences = [
     meaning: "Shows how much of a basket is concentrated in its five largest rows.",
     limitation:
       "Requires trustworthy weights and must sort by weight before selecting rows.",
-    status: "Reference only on this page. Scheduled for Phase 3 formula implementation after this page review.",
+    status: "Implemented in the V1 concentration dashboard and covered by formula tests.",
   },
   {
     name: "top 10 weight",
@@ -118,7 +118,7 @@ export const formulaReferences = [
     meaning: "Shows how much of a basket is concentrated in its ten largest rows.",
     limitation:
       "Requires trustworthy weights and must not assume source rows are pre-sorted.",
-    status: "Reference only on this page. Scheduled for Phase 3 formula implementation after this page review.",
+    status: "Implemented in the V1 concentration dashboard and covered by formula tests.",
   },
   {
     name: "HHI",
@@ -128,7 +128,7 @@ export const formulaReferences = [
     meaning: "Measures concentration across all included securities.",
     limitation:
       "Interpretable only when source basket coverage and weight treatment are clearly documented.",
-    status: "Reference only on this page. Scheduled for Phase 3 formula implementation after this page review.",
+    status: "Implemented in the V1 concentration dashboard and covered by formula tests.",
   },
   {
     name: "effective number of stocks",
@@ -138,7 +138,7 @@ export const formulaReferences = [
     meaning:
       "Converts HHI into the number of equally weighted stocks that would create the same concentration.",
     limitation: "Must error when HHI is zero or missing.",
-    status: "Reference only on this page. Scheduled for Phase 3 formula implementation after this page review.",
+    status: "Implemented in the V1 concentration dashboard and covered by formula tests.",
   },
   {
     name: "return contribution",
@@ -148,7 +148,7 @@ export const formulaReferences = [
     outputUnits: "Percentage points",
     meaning: "Explains how much each security contributed to a historical basket return.",
     limitation: "Describes a past or hypothetical period and is not a forecast.",
-    status: "Reference only on this page. Scheduled for Phase 3 formula implementation after this page review.",
+    status: "Implemented for available return inputs and displayed only when source context supports it.",
   },
   {
     name: "passive flow shock",
@@ -164,7 +164,7 @@ export const formulaReferences = [
       "Estimates a hypothetical flow-pressure scale under stated assumptions.",
     limitation:
       "Does not predict actual fund activity, provider decisions, or future security prices.",
-    status: "Reference only on this page. Scheduled for Phase 4.",
+    status: "Implemented in the V1 passive-flow model with manual scenario assumptions.",
   },
   {
     name: "days to trade",
@@ -179,7 +179,7 @@ export const formulaReferences = [
     outputUnits: "Trading days",
     meaning: "Scales a modeled flow scenario against historical liquidity.",
     limitation: "Not a statement that activity occurs across that exact number of days.",
-    status: "Reference only on this page. Scheduled for Phase 4.",
+    status: "Implemented in the V1 passive-flow model with share-volume and dollar-volume views.",
   },
   {
     name: "float absorption",
@@ -188,7 +188,7 @@ export const formulaReferences = [
     outputUnits: "Percent of float",
     meaning: "Shows how large a scenario is relative to public float.",
     limitation: "Float definitions can differ by source and become stale.",
-    status: "Reference only on this page. Scheduled for Phase 4.",
+    status: "Implemented in the V1 passive-flow model using modeled shares and float-share assumptions.",
   },
   {
     name: "drawdown stress",
@@ -197,7 +197,7 @@ export const formulaReferences = [
     outputUnits: "Percent or percentage points",
     meaning: "Models how a hypothetical stress move would affect a basket.",
     limitation: "A stress scenario is not a price prediction.",
-    status: "Reference only on this page. Scheduled for Phase 4.",
+    status: "Implemented in the V1 concentration dashboard as hypothetical stress analysis.",
   },
 ];
 

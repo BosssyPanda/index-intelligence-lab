@@ -154,6 +154,18 @@ function serializableTopRows(rows: NormalizedHoldingRow[]) {
   }));
 }
 
+function normalizeOptionalUrl(value: string | null | undefined) {
+  const normalized = value?.trim() ?? "";
+  return normalized.length > 0 ? normalized : null;
+}
+
+function sourceMetadataConflictMessage(citationLabel: string) {
+  return [
+    `Import validation failed: citationLabel ${citationLabel} already exists with different source metadata.`,
+    "Use the existing source metadata exactly or choose a new citation label for a distinct source.",
+  ].join(" ");
+}
+
 export async function importHoldingsSnapshot(
   preview: HoldingsImportPreview,
   metadataInput: Partial<HoldingsImportMetadata>,
@@ -174,6 +186,7 @@ export async function importHoldingsSnapshot(
   const snapshotDate = new Date(`${metadata.snapshotDate}T00:00:00.000Z`);
   const importDate = new Date();
   const proxyInstrumentTicker = metadata.proxyInstrumentTicker;
+  const sourceUrl = normalizeOptionalUrl(metadata.sourceUrl);
 
   const result = await client.$transaction(async (tx) => {
     const index = await tx.index.findUnique({
@@ -185,33 +198,42 @@ export async function importHoldingsSnapshot(
       throw new Error(`Import validation failed: unknown indexCode ${metadata.indexCode}.`);
     }
 
-    const source = await tx.dataSource.upsert({
+    const existingSource = await tx.dataSource.findUnique({
       where: { citationLabel },
-      update: {
-        name: metadata.sourceName,
-        sourceType: metadata.sourceType,
-        publisher: metadata.sourceName,
-        url: metadata.sourceUrl?.trim() || null,
-        accessType: "manual_csv_upload",
-        licenseNote:
-          "Owner-provided source metadata for an educational proxy snapshot. Review source permissions before public use.",
-        reliabilityTier: "proxy_snapshot_owner_review",
-        limitationNote: ETF_PROXY_SOURCE_LIMITATION_NOTE,
+      select: {
+        id: true,
+        name: true,
+        sourceType: true,
+        url: true,
       },
-      create: {
-        name: metadata.sourceName,
-        sourceType: metadata.sourceType,
-        publisher: metadata.sourceName,
-        url: metadata.sourceUrl?.trim() || null,
-        citationLabel,
-        accessType: "manual_csv_upload",
-        licenseNote:
-          "Owner-provided source metadata for an educational proxy snapshot. Review source permissions before public use.",
-        reliabilityTier: "proxy_snapshot_owner_review",
-        limitationNote: ETF_PROXY_SOURCE_LIMITATION_NOTE,
-      },
-      select: { id: true },
     });
+
+    if (
+      existingSource &&
+      (existingSource.name !== metadata.sourceName ||
+        existingSource.sourceType !== metadata.sourceType ||
+        normalizeOptionalUrl(existingSource.url) !== sourceUrl)
+    ) {
+      throw new Error(sourceMetadataConflictMessage(citationLabel));
+    }
+
+    const source =
+      existingSource ??
+      (await tx.dataSource.create({
+        data: {
+          name: metadata.sourceName,
+          sourceType: metadata.sourceType,
+          publisher: metadata.sourceName,
+          url: sourceUrl,
+          citationLabel,
+          accessType: "manual_csv_upload",
+          licenseNote:
+            "Owner-provided source metadata for an educational proxy snapshot. Review source permissions before public use.",
+          reliabilityTier: "proxy_snapshot_owner_review",
+          limitationNote: ETF_PROXY_SOURCE_LIMITATION_NOTE,
+        },
+        select: { id: true },
+      }));
 
     const snapshot = await tx.holdingSnapshot.create({
       data: {

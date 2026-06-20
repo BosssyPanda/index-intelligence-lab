@@ -1,96 +1,127 @@
 import Link from "next/link";
-import { ChartCard } from "@/components/research/chart-card";
+import { PageShell } from "@/components/design/page-shell";
+import { ResearchPanel } from "@/components/design/research-panel";
+import { SectionHeader } from "@/components/design/section-header";
+import { StatusBadge } from "@/components/design/status-badge";
+import { MotionReveal } from "@/components/motion/motion-reveal";
 import { LimitationWarning } from "@/components/research/limitation-warning";
 import { MethodologyNote } from "@/components/research/methodology-note";
-import { MetricCard } from "@/components/research/metric-card";
 import { SourceNote } from "@/components/research/source-note";
 import { FeatureCard } from "@/components/ui/feature-card";
-import {
-  concentrationMetrics,
-  featureCards,
-  homepageChartData,
-} from "@/lib/demo-data";
+import { featureCards } from "@/lib/demo-data";
+
+const researchSystemSteps = [
+  {
+    label: "01",
+    title: "Methodology",
+    body: "Official rule documents define what can be studied and what cannot be inferred.",
+  },
+  {
+    label: "02",
+    title: "Proxy snapshot",
+    body: "Manual holdings files remain dated, labeled, and limited before they enter dashboards.",
+  },
+  {
+    label: "03",
+    title: "Model layer",
+    body: "Concentration and flow formulas run on stated inputs with visible assumptions.",
+  },
+  {
+    label: "04",
+    title: "Research note",
+    body: "Archive posts connect the model output to source discipline and limitations.",
+  },
+];
+
+const capabilityRows = [
+  ["Concentration", "Top-weight concentration, HHI, effective count"],
+  ["Passive flows", "Scenario demand, liquidity scale, float absorption"],
+  ["Data policy", "Source, date, import, limitation, proxy status"],
+  ["Admin V1", "Local snapshot importer and freshness dashboard"],
+] as const;
 
 export default function Home() {
   return (
-    <div className="flex flex-col gap-20 px-4 py-12 sm:px-6 lg:px-8">
-      <section className="mx-auto grid w-full max-w-7xl gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
-        <div className="flex flex-col gap-8">
-          <div className="flex flex-col gap-5">
-            <p className="font-mono text-xs uppercase tracking-[0.24em] text-accent">
-              V1 local research platform
-            </p>
-            <h1 className="max-w-4xl text-5xl font-semibold tracking-normal text-foreground sm:text-6xl lg:text-7xl">
-              Index Intelligence Lab
-            </h1>
-            <p className="max-w-2xl text-lg leading-8 text-muted sm:text-xl">
-              Market-structure research on index rules, passive flows,
-              concentration risk, and inclusion shocks.
-            </p>
-          </div>
-          <div className="flex flex-col gap-3 text-sm leading-6 text-muted">
-            <p>
-              This project studies index construction, not stock picking. V1
-              includes public methodology pages, tested concentration and
-              passive-flow formulas, a local research archive, and a protected
-              manual proxy-snapshot importer.
-            </p>
-            <p>
-              The intellectual goal is to make passive-index mechanics visible:
-              methodology rules, concentration, flow pressure, data provenance,
-              and model limitations.
-            </p>
-            <p>
-              Public dashboards use imported proxy snapshots when reviewed data
-              exists and clearly labeled synthetic fallback data otherwise.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            <Link
-              href="/concentration"
-              className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-background transition hover:bg-accent/90"
-            >
-              View concentration dashboard
-            </Link>
-            <Link
-              href="/methodology"
-              className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground transition hover:border-accent/60"
-            >
-              Read methodology notes
-            </Link>
-          </div>
-        </div>
-
-        <div className="rounded-lg border border-border bg-surface p-5 shadow-2xl shadow-black/20">
-          <div className="mb-5 flex items-center justify-between gap-4 border-b border-border pb-4">
-            <div>
-              <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted">
-                Research dashboard preview
+    <div>
+      <section className="border-b border-border bg-surface/60 px-4 py-14 sm:px-6 lg:px-8">
+        <div className="mx-auto grid w-full max-w-7xl gap-10 lg:grid-cols-[1.04fr_0.96fr] lg:items-center">
+          <MotionReveal className="flex flex-col gap-8">
+            <div className="flex flex-col gap-5">
+              <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent">
+                V1 local research platform
               </p>
-              <h2 className="mt-2 text-xl font-semibold">
-                Concentration snapshot context
-              </h2>
+              <h1 className="max-w-4xl text-5xl font-semibold tracking-normal text-foreground sm:text-6xl lg:text-7xl">
+                Index Intelligence Lab
+              </h1>
+              <p className="max-w-2xl text-lg leading-8 text-muted sm:text-xl">
+                A serious market-structure lab for index rules, passive flows,
+                concentration risk, and source-aware scenario analysis.
+              </p>
             </div>
-            <span className="rounded-md border border-accent/40 bg-accent-soft px-3 py-1 font-mono text-xs text-accent">
-              DEMO
-            </span>
-          </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {concentrationMetrics.slice(0, 4).map((metric) => (
-              <MetricCard key={metric.label} {...metric} compact />
-            ))}
-          </div>
-          <div className="mt-4">
-            <ChartCard
-              title="Demo concentration path"
-              description="Placeholder chart using mock values only."
-              data={homepageChartData}
-            />
-          </div>
+            <div className="flex flex-col gap-3 text-sm leading-6 text-muted">
+              <p>
+                This project studies index construction, not stock picking. V1
+                connects methodology pages, tested concentration and
+                passive-flow formulas, a local research archive, and a protected
+                manual proxy-snapshot importer.
+              </p>
+              <p>
+                The intellectual goal is to make passive-index mechanics
+                inspectable: methodology rules, concentration, flow pressure,
+                data provenance, and model limitations all stay visible.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Link
+                href="/concentration"
+                className="bg-accent px-4 py-2 text-sm font-medium text-white shadow-[var(--shadow-subtle)] transition hover:bg-[var(--accent-strong)]"
+              >
+                View concentration dashboard
+              </Link>
+              <Link
+                href="/methodology"
+                className="border border-border bg-surface px-4 py-2 text-sm font-medium text-foreground transition hover:border-border-strong hover:bg-surface-2"
+              >
+                Read methodology notes
+              </Link>
+            </div>
+          </MotionReveal>
+
+          <MotionReveal delay={0.08}>
+            <ResearchPanel tone="elevated" className="p-0">
+              <div className="border-b border-border p-5">
+                <div className="flex items-center justify-between gap-4">
+                  <div>
+                    <p className="font-mono text-xs uppercase tracking-[0.16em] text-muted">
+                      Research system
+                    </p>
+                    <h2 className="mt-2 text-xl font-semibold">
+                      From source to published note
+                    </h2>
+                  </div>
+                  <StatusBadge tone="accent">V1</StatusBadge>
+                </div>
+              </div>
+              <div className="grid gap-0 divide-y divide-border">
+                {researchSystemSteps.map((step) => (
+                  <div key={step.label} className="grid gap-4 p-5 sm:grid-cols-[3.5rem_1fr]">
+                    <span className="font-mono text-xs uppercase tracking-[0.16em] text-accent">
+                      {step.label}
+                    </span>
+                    <div>
+                      <h3 className="font-semibold text-foreground">{step.title}</h3>
+                      <p className="mt-2 text-sm leading-6 text-muted">{step.body}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </ResearchPanel>
+          </MotionReveal>
         </div>
       </section>
 
-      <section className="mx-auto grid w-full max-w-7xl gap-5 lg:grid-cols-[0.8fr_1.2fr]">
+      <PageShell className="grid gap-14">
+        <section className="grid gap-5 lg:grid-cols-[0.8fr_1.2fr]">
         <MethodologyNote
           title="Thesis"
           body="Index Intelligence Lab studies how methodology rules and passive ownership mechanics can shape market structure. It focuses on rules, concentration, flow pressure, and limitations instead of security recommendations."
@@ -102,22 +133,27 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="mx-auto grid w-full max-w-7xl gap-5 md:grid-cols-3">
-        <MethodologyNote
-          title="Research question"
-          body="How do index rules and passive tracking mechanics change what gets owned, traded, and concentrated in U.S. equity markets?"
+      <section className="grid gap-6 lg:grid-cols-[0.8fr_1.2fr]">
+        <SectionHeader
+          eyebrow="V1 capabilities"
+          title="Built around evidence boundaries"
+          description="The interface separates methodology, proxy data, assumptions, and model output so readers can see what each page proves and what it does not prove."
         />
-        <MethodologyNote
-          title="Model discipline"
-          body="The strongest V1 work is constrained to concentration analysis and passive-flow scenarios before fragile inclusion scenarios are expanded."
-        />
-        <MethodologyNote
-          title="Data discipline"
-          body="Data tables must expose source, source URL or citation label, snapshot date, import date, and limitation note."
-        />
+        <ResearchPanel tone="elevated" className="p-0">
+          <dl className="divide-y divide-border">
+            {capabilityRows.map(([label, body]) => (
+              <div key={label} className="grid gap-2 p-4 sm:grid-cols-[10rem_1fr]">
+                <dt className="font-mono text-xs uppercase tracking-[0.14em] text-accent">
+                  {label}
+                </dt>
+                <dd className="text-sm leading-6 text-muted">{body}</dd>
+              </div>
+            ))}
+          </dl>
+        </ResearchPanel>
       </section>
 
-      <section className="mx-auto grid w-full max-w-7xl gap-5 lg:grid-cols-2">
+      <section className="grid gap-5 lg:grid-cols-2">
         <LimitationWarning
           title="V1 status"
           body="V1 runs locally with Prisma-backed source metadata, manual CSV proxy snapshot imports, tested formulas, local research notes, and basic local admin protection. No live data feed or official licensed index holdings are claimed."
@@ -132,7 +168,7 @@ export default function Home() {
         />
       </section>
 
-      <section className="mx-auto w-full max-w-7xl rounded-lg border border-border bg-surface p-6">
+      <ResearchPanel tone="elevated">
         <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
           <div className="max-w-3xl">
             <h2 className="text-2xl font-semibold">Disclaimer</h2>
@@ -149,7 +185,8 @@ export default function Home() {
             View methodology
           </Link>
         </div>
-      </section>
+      </ResearchPanel>
+      </PageShell>
     </div>
   );
 }

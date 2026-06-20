@@ -1,4 +1,6 @@
 import type { ResearchSource } from "@/lib/research";
+import { ResearchPanel } from "@/components/design/research-panel";
+import { SourceBadge } from "@/components/design/source-badge";
 
 type SourceListProps = {
   sources: ResearchSource[];
@@ -6,8 +8,8 @@ type SourceListProps = {
 
 export function SourceList({ sources }: SourceListProps) {
   return (
-    <section className="rounded-lg border border-border bg-surface p-5">
-      <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
+    <ResearchPanel>
+      <p className="font-mono text-xs uppercase tracking-[0.16em] text-accent">
         Sources
       </p>
       <h2 className="mt-3 text-xl font-semibold">Source list</h2>
@@ -15,7 +17,7 @@ export function SourceList({ sources }: SourceListProps) {
         {sources.map((source) => (
           <article
             key={source.citationLabel}
-            className="rounded border border-border bg-surface-2 p-4"
+            className="rounded-[var(--radius-md)] border border-border bg-surface-2 p-4"
           >
             <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
               <div>
@@ -33,9 +35,7 @@ export function SourceList({ sources }: SourceListProps) {
                   Open source
                 </a>
               ) : (
-                <span className="w-fit rounded border border-border px-2 py-1 text-xs text-muted">
-                  URL unavailable
-                </span>
+                <SourceBadge>URL unavailable</SourceBadge>
               )}
             </div>
             <p className="mt-3 text-sm leading-6 text-muted">
@@ -72,6 +72,6 @@ export function SourceList({ sources }: SourceListProps) {
           </article>
         ))}
       </div>
-    </section>
+    </ResearchPanel>
   );
 }

@@ -12,11 +12,34 @@ Preferred source order:
 
 1. Public official methodology documents for rules and definitions.
 2. Public SEC EDGAR filings for issuer-level facts and filing context.
-3. Public ETF holdings used only as proxy snapshots.
-4. Public or properly licensed market price/volume data for historical liquidity and return calculations.
-5. Manual CSV imports for sample, educational, or owner-prepared datasets.
+3. Peer-reviewed or well-cited academic research for market-structure context and limitations.
+4. Public ETF holdings used only as proxy snapshots.
+5. Public or properly licensed market price/volume data for historical liquidity and return calculations.
+6. Manual CSV imports for sample, educational, or owner-prepared datasets.
+7. Internal project methodology, dashboard, and model pages for explaining how this site applies its own assumptions.
 
 No source category automatically proves exact current index membership or official index weight.
+
+## Academic Research
+
+Academic research may be used to frame market-structure mechanisms, prior empirical findings, changing effects over time, and model limitations.
+
+Rules:
+
+- Cite author or paper label, title, publication or working-paper date when available, URL or citation label, and import/review date.
+- Use academic research for context and limitation framing, not as current index membership data.
+- Do not treat one paper as proof of a deterministic price effect.
+- If a URL is unavailable in the repository, show the citation label and mark the URL as unavailable.
+
+## Internal Project References
+
+Internal project pages may be cited by research notes to connect analysis with the methodology page, concentration dashboard, passive-flow model, or other V1 tools.
+
+Rules:
+
+- Label internal references as project references, not external market data.
+- Include the route, review/import date, and the specific way the page or tool is used.
+- Do not let an internal reference replace an external source when an external methodology, filing, academic, or data source is needed.
 
 ## Official Methodology Documents
 
@@ -166,4 +189,3 @@ Preferred labels:
 - "Historical sample"
 - "Data limitation"
 - "Not official licensed index data"
-

@@ -32,8 +32,16 @@ export function ChartCard({
   data,
   variant = "area",
 }: ChartCardProps) {
+  const tooltipStyle = {
+    background: "var(--surface)",
+    border: "1px solid var(--border)",
+    borderRadius: "var(--radius-md)",
+    color: "var(--foreground)",
+    boxShadow: "var(--shadow-subtle)",
+  };
+
   return (
-    <article className="flex flex-col gap-4 rounded-lg border border-border bg-surface-2 p-5">
+    <article className="flex flex-col gap-4 rounded-[var(--radius-lg)] border border-border bg-surface p-5 shadow-[var(--shadow-subtle)]">
       <div className="flex flex-col gap-2">
         <div className="flex items-start justify-between gap-4">
           <h2 className="text-lg font-semibold">{title}</h2>
@@ -47,38 +55,32 @@ export function ChartCard({
         <ResponsiveContainer width="100%" height={256} minWidth={0}>
           {variant === "bar" ? (
             <BarChart data={data} margin={{ left: 0, right: 8 }}>
-              <CartesianGrid stroke="rgba(143,161,181,0.18)" vertical={false} />
-              <XAxis dataKey="name" stroke="#8fa1b5" tickLine={false} />
-              <YAxis stroke="#8fa1b5" tickLine={false} />
-              <Tooltip
-                contentStyle={{
-                  background: "#0f141c",
-                  border: "1px solid #263241",
-                  borderRadius: 8,
-                  color: "#eef3f8",
-                }}
+              <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
+              <XAxis dataKey="name" stroke="var(--chart-axis)" tickLine={false} />
+              <YAxis stroke="var(--chart-axis)" tickLine={false} />
+              <Tooltip contentStyle={tooltipStyle} />
+              <Bar
+                dataKey="topWeight"
+                fill="var(--chart-primary)"
+                radius={[4, 4, 0, 0]}
               />
-              <Bar dataKey="topWeight" fill="#67e8d2" radius={[4, 4, 0, 0]} />
-              <Bar dataKey="residual" fill="#263241" radius={[4, 4, 0, 0]} />
+              <Bar
+                dataKey="residual"
+                fill="var(--chart-muted)"
+                radius={[4, 4, 0, 0]}
+              />
             </BarChart>
           ) : (
             <AreaChart data={data} margin={{ left: 0, right: 8 }}>
-              <CartesianGrid stroke="rgba(143,161,181,0.18)" vertical={false} />
-              <XAxis dataKey="name" stroke="#8fa1b5" tickLine={false} />
-              <YAxis stroke="#8fa1b5" tickLine={false} />
-              <Tooltip
-                contentStyle={{
-                  background: "#0f141c",
-                  border: "1px solid #263241",
-                  borderRadius: 8,
-                  color: "#eef3f8",
-                }}
-              />
+              <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
+              <XAxis dataKey="name" stroke="var(--chart-axis)" tickLine={false} />
+              <YAxis stroke="var(--chart-axis)" tickLine={false} />
+              <Tooltip contentStyle={tooltipStyle} />
               <Area
                 type="monotone"
                 dataKey="value"
-                stroke="#67e8d2"
-                fill="rgba(103,232,210,0.18)"
+                stroke="var(--chart-primary)"
+                fill="rgba(33,77,111,0.14)"
               />
             </AreaChart>
           )}

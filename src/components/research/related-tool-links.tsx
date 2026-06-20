@@ -12,7 +12,7 @@ export function RelatedToolLinks({ tools }: RelatedToolLinksProps) {
         <Link
           key={`${tool.href}-${tool.label}`}
           href={tool.href}
-          className="rounded border border-border px-3 py-2 text-sm text-muted transition hover:bg-surface-2 hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="border border-border bg-surface px-3 py-2 text-sm text-muted transition duration-200 hover:border-border-strong hover:bg-surface-2 hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           {tool.label}
         </Link>
