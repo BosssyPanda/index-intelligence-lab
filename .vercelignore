@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+dev.db
+dev.db-*
+prisma/dev.db
+prisma/dev.db-*
+.next
+node_modules
+coverage
+playwright-report
+test-results
+src/generated/prisma
