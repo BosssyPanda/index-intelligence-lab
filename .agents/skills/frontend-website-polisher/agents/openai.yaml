@@ -1,0 +1,19 @@
+interface:
+  display_name: "Frontend Website Polisher"
+  short_description: "Automatically improves website UI, UX, motion, responsiveness, accessibility, browser QA, and frontend polish."
+  default_prompt: "Improve this website frontend with premium visual design, responsive layout, purposeful motion, accessibility, performance, and browser-tested polish."
+
+policy:
+  allow_implicit_invocation: true
+
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "chrome-devtools"
+      description: "Use for live browser inspection, console errors, layout QA, Lighthouse, performance traces, animation jank, and responsive debugging."
+    - type: "mcp"
+      value: "playwright"
+      description: "Use for browser navigation, UI flow testing, keyboard checks, forms, modals, menus, and screenshot-based verification."
+    - type: "mcp"
+      value: "figma"
+      description: "Use when a Figma design/link exists for design variables, components, selected frames, layout data, and design-to-code alignment."

@@ -1,0 +1,238 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Index {
+  id                  String                 @id @default(cuid())
+  code                String                 @unique
+  name                String
+  family              String
+  description         String
+  weightingMethod     String
+  selectionMechanism  String
+  mainRisk            String
+  createdAt           DateTime               @default(now())
+  updatedAt           DateTime               @updatedAt
+  methodologyRules    IndexMethodologyRule[]
+  holdingSnapshots    HoldingSnapshot[]
+  marketDataSnapshots MarketDataSnapshot[]
+
+  @@index([family])
+  @@index([code])
+  @@map("indexes")
+}
+
+model DataSource {
+  id                  String                 @id @default(cuid())
+  name                String
+  sourceType          String
+  publisher           String
+  url                 String?
+  citationLabel       String                 @unique
+  accessType          String
+  licenseNote         String
+  reliabilityTier     String
+  limitationNote      String
+  createdAt           DateTime               @default(now())
+  updatedAt           DateTime               @updatedAt
+  methodologyRules    IndexMethodologyRule[]
+  holdingSnapshots    HoldingSnapshot[]
+  priceSnapshots      PriceSnapshot[]
+  marketDataSnapshots MarketDataSnapshot[]
+
+  @@index([sourceType])
+  @@index([publisher])
+}
+
+model IndexMethodologyRule {
+  id              String     @id @default(cuid())
+  indexId         String
+  sourceId        String
+  category        String
+  ruleName        String
+  ruleSummary     String
+  ruleType        String
+  confidenceLevel String
+  limitationNote  String
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+  index           Index      @relation(fields: [indexId], references: [id], onDelete: Cascade)
+  source          DataSource @relation(fields: [sourceId], references: [id], onDelete: Restrict)
+
+  @@unique([indexId, sourceId, category, ruleName], name: "methodology_rule_identity")
+  @@index([indexId])
+  @@index([sourceId])
+  @@index([category])
+}
+
+model Security {
+  id                  String               @id @default(cuid())
+  ticker              String               @unique
+  companyName         String
+  exchange            String?
+  sector              String?
+  industry            String?
+  cik                 String?
+  isFinancial         Boolean              @default(false)
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+  holdings            Holding[]
+  priceSnapshots      PriceSnapshot[]
+  marketDataSnapshots MarketDataSnapshot[]
+
+  @@index([ticker])
+  @@index([sector])
+  @@index([cik])
+}
+
+model HoldingSnapshot {
+  id                    String     @id @default(cuid())
+  snapshotKey           String     @unique
+  indexId               String
+  sourceId              String
+  proxyInstrumentTicker String?
+  proxyInstrumentName   String?
+  snapshotDate          DateTime
+  importDate            DateTime
+  totalWeight           Decimal?
+  status                String
+  isProxyData           Boolean    @default(true)
+  isOfficialIndexData   Boolean    @default(false)
+  limitationNote        String
+  createdAt             DateTime   @default(now())
+  updatedAt             DateTime   @updatedAt
+  index                 Index      @relation(fields: [indexId], references: [id], onDelete: Restrict)
+  source                DataSource @relation(fields: [sourceId], references: [id], onDelete: Restrict)
+  holdings              Holding[]
+  modelRuns             ModelRun[]
+
+  @@unique([indexId, sourceId, proxyInstrumentTicker, snapshotDate], name: "holding_snapshot_identity")
+  @@index([snapshotKey])
+  @@index([indexId])
+  @@index([sourceId])
+  @@index([snapshotDate])
+  @@index([status])
+}
+
+model Holding {
+  id          String          @id @default(cuid())
+  snapshotId  String
+  securityId  String
+  ticker      String
+  companyName String
+  sector      String?
+  weight      Decimal
+  rank        Int?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  snapshot    HoldingSnapshot @relation(fields: [snapshotId], references: [id], onDelete: Cascade)
+  security    Security        @relation(fields: [securityId], references: [id], onDelete: Restrict)
+
+  @@unique([snapshotId, securityId], name: "holding_security_per_snapshot")
+  @@index([snapshotId])
+  @@index([securityId])
+  @@index([ticker])
+  @@index([rank])
+}
+
+model PriceSnapshot {
+  id                  String     @id @default(cuid())
+  securityId          String
+  sourceId            String
+  priceDate           DateTime
+  closePrice          Decimal
+  adjustedClosePrice  Decimal?
+  volume              BigInt?
+  averageDollarVolume Decimal?
+  importDate          DateTime
+  limitationNote      String
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
+  security            Security   @relation(fields: [securityId], references: [id], onDelete: Cascade)
+  source              DataSource @relation(fields: [sourceId], references: [id], onDelete: Restrict)
+
+  @@unique([securityId, sourceId, priceDate], name: "price_snapshot_identity")
+  @@index([securityId])
+  @@index([sourceId])
+  @@index([priceDate])
+}
+
+model MarketDataSnapshot {
+  id                       String     @id @default(cuid())
+  snapshotKey              String     @unique
+  securityId               String?
+  indexId                  String?
+  sourceId                 String
+  snapshotDate             DateTime
+  marketCap                Decimal?
+  floatPercent             Decimal?
+  floatAdjustedMarketCap   Decimal?
+  averageDailyDollarVolume Decimal?
+  volatility               Decimal?
+  importDate               DateTime
+  limitationNote           String
+  createdAt                DateTime   @default(now())
+  updatedAt                DateTime   @updatedAt
+  security                 Security?  @relation(fields: [securityId], references: [id], onDelete: Cascade)
+  index                    Index?     @relation(fields: [indexId], references: [id], onDelete: Cascade)
+  source                   DataSource @relation(fields: [sourceId], references: [id], onDelete: Restrict)
+
+  @@unique([securityId, sourceId, snapshotDate], name: "security_market_snapshot_identity")
+  @@unique([indexId, sourceId, snapshotDate], name: "index_market_snapshot_identity")
+  @@index([snapshotKey])
+  @@index([securityId])
+  @@index([indexId])
+  @@index([sourceId])
+  @@index([snapshotDate])
+}
+
+model ResearchPost {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  title       String
+  subtitle    String?
+  summary     String
+  status      String
+  tagsJson    String
+  bodyPath    String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  publishedAt DateTime?
+
+  @@index([status])
+  @@index([publishedAt])
+}
+
+model ModelRun {
+  id               String           @id @default(cuid())
+  modelType        String
+  inputJson        String
+  outputJson       String
+  sourceSnapshotId String?
+  limitationNote   String
+  createdAt        DateTime         @default(now())
+  sourceSnapshot   HoldingSnapshot? @relation(fields: [sourceSnapshotId], references: [id], onDelete: SetNull)
+
+  @@index([modelType])
+  @@index([sourceSnapshotId])
+  @@index([createdAt])
+}
+
+model AdminAuditLog {
+  id         String   @id @default(cuid())
+  action     String
+  entityType String
+  entityId   String?
+  detailJson String?
+  createdAt  DateTime @default(now())
+
+  @@index([action])
+  @@index([entityType])
+  @@index([entityId])
+  @@index([createdAt])
+}
