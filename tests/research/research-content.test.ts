@@ -7,6 +7,7 @@ import {
   getResearchTags,
   parseResearchPost,
 } from "@/lib/research";
+import { validateNoBannedFinanceLanguage } from "@/lib/db-validation";
 
 describe("research content loader", () => {
   it("returns the Phase 7 research posts from local Markdown content", () => {
@@ -260,6 +261,29 @@ describe("research content loader", () => {
     expect(() => parseResearchPost("missing-sections.md", incompleteBody)).toThrow(
       /Assumptions/i,
     );
+  });
+
+  it("keeps every loaded research post free of banned finance language", () => {
+    for (const post of getAllResearchPosts()) {
+      const searchableText = [
+        post.title,
+        post.subtitle,
+        post.summary,
+        post.limitationNote,
+        post.body,
+        ...post.tags,
+        ...post.sources.flatMap((source) => [
+          source.title,
+          source.citationLabel,
+          source.usedFor,
+        ]),
+      ].join("\n");
+
+      expect(validateNoBannedFinanceLanguage(searchableText)).toEqual({
+        ok: true,
+        errors: [],
+      });
+    }
   });
 
   it("adds original research contribution framing to the two flagship drafts", () => {

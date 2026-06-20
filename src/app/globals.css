@@ -1,15 +1,7 @@
 @import "tailwindcss";
+@import "../styles/tokens.css";
 
 :root {
-  --background: #080b10;
-  --foreground: #eef3f8;
-  --surface: #0f141c;
-  --surface-2: #151b24;
-  --muted: #8fa1b5;
-  --border: #263241;
-  --accent: #67e8d2;
-  --accent-soft: #123a3b;
-  --warning: #f6d58a;
 }
 
 @theme inline {
@@ -22,6 +14,7 @@
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
   --color-warning: var(--warning);
+  --color-border-strong: var(--border-strong);
   --font-sans: "Geist", "Geist Fallback", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono", "Geist Mono Fallback", ui-monospace, monospace;
 }
@@ -30,13 +23,107 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  font-feature-settings:
+    "kern" 1,
+    "liga" 1,
+    "tnum" 0;
+}
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 ::selection {
-  background: rgba(103, 232, 210, 0.22);
+  background: rgba(33, 77, 111, 0.18);
   color: var(--foreground);
 }
 
 a {
   text-underline-offset: 4px;
+}
+
+button,
+input,
+select,
+textarea,
+a {
+  border-radius: var(--radius-md);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.tabular-nums,
+table,
+dl {
+  font-variant-numeric: tabular-nums;
+}
+
+table tbody tr {
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+table tbody tr:hover {
+  background: rgba(33, 77, 111, 0.045);
+}
+
+.iil-panel {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-subtle);
+}
+
+.iil-panel-muted {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+
+.iil-warning {
+  border: 1px solid rgba(139, 95, 19, 0.35);
+  border-radius: var(--radius-lg);
+  background: var(--warning-soft);
+}
+
+.iil-danger {
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-lg);
+  background: var(--danger-soft);
+}
+
+.iil-eyebrow {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.iil-table-frame {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-subtle);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 1ms !important;
+  }
 }

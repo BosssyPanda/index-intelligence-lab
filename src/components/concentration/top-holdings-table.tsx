@@ -1,3 +1,5 @@
+import { DataTableFrame } from "@/components/design/data-table-frame";
+import { ResearchPanel } from "@/components/design/research-panel";
 import type {
   ConcentrationDashboardData,
   ConcentrationHolding,
@@ -18,16 +20,16 @@ export function TopHoldingsTable({
   const hiddenCount = Math.max(holdings.length - visibleHoldings.length, 0);
 
   return (
-    <section className="rounded-lg border border-border bg-surface p-5">
+    <ResearchPanel>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
+          <p className="iil-eyebrow text-accent">
             Top holdings table
           </p>
           <h2 className="mt-3 text-xl font-semibold">Largest rows by weight</h2>
         </div>
         {data.isSynthetic ? (
-          <span className="w-fit rounded border border-warning/40 bg-warning/10 px-2 py-1 font-mono text-[11px] uppercase tracking-[0.14em] text-warning">
+          <span className="w-fit rounded border border-warning/35 bg-[var(--warning-soft)] px-2 py-1 font-mono text-[11px] uppercase tracking-[0.14em] text-warning">
             Synthetic demo values
           </span>
         ) : null}
@@ -38,8 +40,8 @@ export function TopHoldingsTable({
           statusLabel={data.statusLabel}
         />
       </div>
-      <div className="mt-5 overflow-x-auto">
-        <table className="min-w-[760px] border-collapse text-left text-sm">
+      <DataTableFrame className="mt-5" minWidth="760px">
+        <table className="w-full border-collapse text-left text-sm">
           <thead className="border-b border-border text-xs uppercase tracking-[0.16em] text-muted">
             <tr>
               <th className="px-3 py-3 font-medium">Rank</th>
@@ -75,13 +77,13 @@ export function TopHoldingsTable({
             ))}
           </tbody>
         </table>
-      </div>
+      </DataTableFrame>
       {hiddenCount > 0 ? (
         <p className="mt-4 text-sm leading-6 text-muted">
           Showing top 20 of {holdings.length} rows. Remaining rows are included
           in formula calculations but not shown in this compact table.
         </p>
       ) : null}
-    </section>
+    </ResearchPanel>
   );
 }

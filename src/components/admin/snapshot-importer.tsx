@@ -42,13 +42,13 @@ type MetadataState = {
 };
 
 const fieldClass =
-  "mt-2 w-full rounded border border-border bg-background px-3 py-2 text-sm text-foreground outline-none transition focus:border-accent";
+  "mt-2 w-full rounded border border-border bg-surface px-3 py-2 text-sm text-foreground outline-none transition focus:border-accent focus:shadow-[var(--focus-ring)]";
 const labelClass = "text-sm font-medium text-foreground";
 const errorPanelClass =
-  "mt-4 rounded border border-[#f08a8a]/60 bg-[#3a1414]/40 p-4";
+  "mt-4 rounded border border-[var(--danger)] bg-[var(--danger-soft)] p-4";
 const errorHeadingClass =
-  "font-mono text-xs uppercase tracking-[0.18em] text-[#ffb3b3]";
-const warningPanelClass = "mt-4 rounded border border-warning/40 bg-warning/10 p-4";
+  "font-mono text-xs uppercase tracking-[0.18em] text-[var(--danger)]";
+const warningPanelClass = "iil-warning mt-4 p-4";
 const warningHeadingClass =
   "font-mono text-xs uppercase tracking-[0.18em] text-warning";
 
@@ -73,7 +73,7 @@ function statusBadgeClass(status: string) {
     return "border-border bg-surface-2 text-muted";
   }
 
-  return "border-warning/40 bg-warning/10 text-warning";
+    return "border-warning/35 bg-[var(--warning-soft)] text-warning";
 }
 
 export function SnapshotImporter({
@@ -208,8 +208,8 @@ export function SnapshotImporter({
 
   return (
     <div className="grid min-w-0 gap-6">
-      <section className="min-w-0 rounded-lg border border-warning/40 bg-warning/10 p-5">
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-warning">
+      <section className="iil-warning p-5">
+        <p className="iil-eyebrow text-warning">
           Proxy-data warning
         </p>
         <h2 className="mt-3 text-xl font-semibold">
@@ -231,11 +231,11 @@ export function SnapshotImporter({
       <section
         aria-labelledby="required-metadata-heading"
         role="region"
-        className="min-w-0 rounded-lg border border-border bg-surface p-5"
+        className="iil-panel p-5"
       >
         <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
           <div>
-            <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
+            <p className="iil-eyebrow text-accent">
               Required metadata
             </p>
             <h2 id="required-metadata-heading" className="mt-3 text-xl font-semibold">
@@ -357,8 +357,8 @@ export function SnapshotImporter({
         </label>
       </section>
 
-      <section className="min-w-0 rounded-lg border border-border bg-surface p-5">
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
+      <section className="iil-panel p-5">
+        <p className="iil-eyebrow text-accent">
           CSV input
         </p>
         <h2 className="mt-3 text-xl font-semibold">Manual CSV snapshot</h2>
@@ -416,8 +416,8 @@ export function SnapshotImporter({
         ) : null}
       </section>
 
-      <section className="min-w-0 rounded-lg border border-border bg-surface p-5">
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
+      <section className="iil-panel p-5">
+        <p className="iil-eyebrow text-accent">
           Validation preview
         </p>
         <h2 className="mt-3 text-xl font-semibold">Errors, warnings, and top rows</h2>
@@ -467,7 +467,7 @@ export function SnapshotImporter({
                 </dd>
               </div>
             </dl>
-            <div className="max-w-full overflow-x-auto">
+            <div className="iil-table-frame">
               <table className="min-w-[760px] border-collapse text-left text-sm">
                 <thead className="border-b border-border text-xs uppercase tracking-[0.16em] text-muted">
                   <tr>
@@ -507,8 +507,8 @@ export function SnapshotImporter({
         )}
       </section>
 
-      <section className="min-w-0 rounded-lg border border-border bg-surface p-5">
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
+      <section className="iil-panel p-5">
+        <p className="iil-eyebrow text-accent">
           Snapshot history
         </p>
         <h2 className="mt-3 text-xl font-semibold">Preserved imports</h2>
@@ -516,7 +516,7 @@ export function SnapshotImporter({
           Old snapshots remain available for review. Active status only changes
           which proxy snapshot feeds the concentration dashboard.
         </p>
-        <div className="mt-5 max-w-full overflow-x-auto">
+        <div className="iil-table-frame mt-5">
           <table className="min-w-[1160px] border-collapse text-left text-sm">
             <thead className="border-b border-border text-xs uppercase tracking-[0.16em] text-muted">
               <tr>

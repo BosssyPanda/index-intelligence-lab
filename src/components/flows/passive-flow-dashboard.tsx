@@ -6,8 +6,10 @@ import { PassiveFlowCharts } from "@/components/flows/passive-flow-charts";
 import {
   calculateDaysToTrade,
   calculateFloatAbsorption,
+  calculatePassiveFlowShares,
   calculatePrimaryScenario,
   calculateScenarioTable,
+  calculateShareVolumeDaysToTrade,
   classifyDaysToTradeSeverity,
   classifyFloatAbsorptionSeverity,
   formatPassiveFlowOutput,
@@ -33,16 +35,19 @@ type FormState = {
   selectedSnapshotId: string;
   scenarioLabel: string;
   trackingAum: string;
+  currentIndexWeightPercent: string;
   indexWeightPercent: string;
   oldIndexWeightPercent: string;
   newIndexWeightPercent: string;
+  price: string;
+  averageDailyVolume: string;
   averageDailyDollarVolume: string;
-  floatAdjustedMarketCap: string;
+  floatShares: string;
   notes: string;
 };
 
 const fieldClass =
-  "mt-2 w-full rounded border border-border bg-background px-3 py-2 text-sm text-foreground outline-none transition focus:border-accent";
+  "mt-2 w-full rounded border border-border bg-surface px-3 py-2 text-sm text-foreground outline-none transition focus:border-accent focus:shadow-[var(--focus-ring)]";
 const labelClass = "text-sm font-medium text-foreground";
 const modelUncertaintyDisclaimer =
   "Scenario analysis only. Not investment advice, not a price prediction, and not an estimate of exact market impact. Model outputs are estimates based on stated inputs and assumptions. They are not predictions of actual fund trading, market impact, index committee decisions, or future security prices.";
@@ -70,18 +75,20 @@ function formatOptionalPercent(value: number | null) {
 function emptyOutput() {
   return {
     estimatedPassiveDemand: "Add assumptions",
+    passiveFlowShares: "Add assumptions",
     daysToTrade: "Add assumptions",
+    dollarVolumeDaysToTrade: "Add assumptions",
     floatAbsorption: "Add assumptions",
   };
 }
 
 function severityBadgeClass(severity: string) {
   if (severity === "Severe") {
-    return "border-[#f08a8a]/60 bg-[#3a1414]/40 text-[#ffb3b3]";
+    return "border-[var(--danger)] bg-[var(--danger-soft)] text-[var(--danger)]";
   }
 
   if (severity === "Elevated") {
-    return "border-warning/40 bg-warning/10 text-warning";
+    return "border-warning/35 bg-[var(--warning-soft)] text-warning";
   }
 
   if (severity === "Moderate") {
@@ -123,11 +130,14 @@ export function PassiveFlowDashboard({
     selectedSnapshotId: "",
     scenarioLabel: "",
     trackingAum: "",
+    currentIndexWeightPercent: "",
     indexWeightPercent: "",
     oldIndexWeightPercent: "",
     newIndexWeightPercent: "",
+    price: "",
+    averageDailyVolume: "",
     averageDailyDollarVolume: "",
-    floatAdjustedMarketCap: "",
+    floatShares: "",
     notes: "",
   });
   const [copyStatus, setCopyStatus] = useState<string | null>(null);
@@ -147,11 +157,14 @@ export function PassiveFlowDashboard({
         scenarioType: form.scenarioType,
         scenarioLabel: form.scenarioLabel,
         trackingAum: form.trackingAum,
+        currentIndexWeightPercent: form.currentIndexWeightPercent,
         indexWeightPercent: form.indexWeightPercent,
         oldIndexWeightPercent: form.oldIndexWeightPercent,
         newIndexWeightPercent: form.newIndexWeightPercent,
+        price: form.price,
+        averageDailyVolume: form.averageDailyVolume,
         averageDailyDollarVolume: form.averageDailyDollarVolume,
-        floatAdjustedMarketCap: form.floatAdjustedMarketCap,
+        floatShares: form.floatShares,
         notes: form.notes,
         selectedSnapshotId: form.selectedSnapshotId || null,
       }),
@@ -166,24 +179,36 @@ export function PassiveFlowDashboard({
     const estimatedPassiveDemand = calculatePrimaryScenario(
       validation.normalizedInput,
     );
-    const daysToTrade = calculateDaysToTrade(
+    const passiveFlowShares = calculatePassiveFlowShares(
+      estimatedPassiveDemand,
+      validation.normalizedInput.price,
+    );
+    const daysToTrade = calculateShareVolumeDaysToTrade(
+      passiveFlowShares,
+      validation.normalizedInput.averageDailyVolume,
+    );
+    const dollarVolumeDaysToTrade = calculateDaysToTrade(
       estimatedPassiveDemand,
       validation.normalizedInput.averageDailyDollarVolume,
     );
     const floatAbsorption = calculateFloatAbsorption(
-      estimatedPassiveDemand,
-      validation.normalizedInput.floatAdjustedMarketCap,
+      passiveFlowShares,
+      validation.normalizedInput.floatShares,
     );
 
     return {
       estimatedPassiveDemand,
+      passiveFlowShares,
       daysToTrade,
+      dollarVolumeDaysToTrade,
       floatAbsorption,
       daysToTradeSeverity: classifyDaysToTradeSeverity(daysToTrade),
       floatAbsorptionSeverity: classifyFloatAbsorptionSeverity(floatAbsorption),
       formatted: formatPassiveFlowOutput({
         estimatedPassiveDemand,
+        passiveFlowShares,
         daysToTrade,
+        dollarVolumeDaysToTrade,
         floatAbsorption,
       }),
     };
@@ -196,9 +221,11 @@ export function PassiveFlowDashboard({
 
     return calculateScenarioTable({
       trackingAum: validation.normalizedInput.trackingAum,
+      price: validation.normalizedInput.price,
+      averageDailyVolume: validation.normalizedInput.averageDailyVolume,
       averageDailyDollarVolume:
         validation.normalizedInput.averageDailyDollarVolume,
-      floatAdjustedMarketCap: validation.normalizedInput.floatAdjustedMarketCap,
+      floatShares: validation.normalizedInput.floatShares,
     });
   }, [validation]);
 
@@ -222,7 +249,9 @@ export function PassiveFlowDashboard({
       `Scenario type: ${scenarioTypeLabel(form.scenarioType)}`,
       `Scenario label: ${form.scenarioLabel || "Not provided"}`,
       `Modeled ${primaryScenarioLabel}: ${output.estimatedPassiveDemand}`,
-      `Days of average dollar volume: ${output.daysToTrade}`,
+      `Modeled shares: ${output.passiveFlowShares}`,
+      `Days of average share volume: ${output.daysToTrade}`,
+      `Days of average dollar volume: ${output.dollarVolumeDaysToTrade}`,
       `Float absorption: ${output.floatAbsorption}`,
       `Notes: ${form.notes || "Not provided"}`,
       modelUncertaintyDisclaimer,
@@ -239,13 +268,13 @@ export function PassiveFlowDashboard({
   return (
     <div className="grid min-w-0 gap-6">
       {warning ? (
-        <section className="rounded-lg border border-warning/40 bg-warning/10 p-5 text-sm leading-6 text-muted">
+        <section className="iil-warning p-5 text-sm leading-6 text-muted">
           {warning}
         </section>
       ) : null}
 
-      <section className="rounded-lg border border-warning/40 bg-warning/10 p-5">
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-warning">
+      <section className="iil-warning p-5">
+        <p className="iil-eyebrow text-warning">
           Model disclaimer
         </p>
         <p className="mt-3 text-sm leading-6 text-muted">
@@ -254,8 +283,8 @@ export function PassiveFlowDashboard({
       </section>
 
       <section className="grid gap-6 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
-        <div className="min-w-0 rounded-lg border border-border bg-surface p-5">
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
+        <div className="iil-panel p-5">
+          <p className="iil-eyebrow text-accent">
             Assumption input panel
           </p>
           <h2 className="mt-3 text-xl font-semibold">Scenario assumptions</h2>
@@ -341,6 +370,23 @@ export function PassiveFlowDashboard({
             </label>
 
             <label className={labelClass}>
+              Current index weight %
+              <input
+                className={fieldClass}
+                inputMode="decimal"
+                value={form.currentIndexWeightPercent}
+                onChange={(event) =>
+                  updateForm("currentIndexWeightPercent", event.target.value)
+                }
+                placeholder="Default 0 for new inclusion"
+              />
+              <span className="mt-1 block text-xs leading-5 text-muted">
+                Used as current_weight in new-inclusion scenarios; blank means
+                zero.
+              </span>
+            </label>
+
+            <label className={labelClass}>
               Hypothetical index weight %
               <input
                 className={fieldClass}
@@ -389,6 +435,36 @@ export function PassiveFlowDashboard({
             </label>
 
             <label className={labelClass}>
+              Price
+              <input
+                className={fieldClass}
+                inputMode="decimal"
+                value={form.price}
+                onChange={(event) => updateForm("price", event.target.value)}
+                placeholder="Manual USD/share assumption"
+              />
+              <span className="mt-1 block text-xs leading-5 text-muted">
+                Converts modeled dollar pressure into modeled share count.
+              </span>
+            </label>
+
+            <label className={labelClass}>
+              Average daily share volume
+              <input
+                className={fieldClass}
+                inputMode="decimal"
+                value={form.averageDailyVolume}
+                onChange={(event) =>
+                  updateForm("averageDailyVolume", event.target.value)
+                }
+                placeholder="Manual shares/day assumption"
+              />
+              <span className="mt-1 block text-xs leading-5 text-muted">
+                Denominator for share-volume days-to-trade.
+              </span>
+            </label>
+
+            <label className={labelClass}>
               Average daily dollar volume
               <input
                 className={fieldClass}
@@ -405,15 +481,15 @@ export function PassiveFlowDashboard({
             </label>
 
             <label className={labelClass}>
-              Float-adjusted market cap
+              Float shares
               <input
                 className={fieldClass}
                 inputMode="decimal"
-                value={form.floatAdjustedMarketCap}
+                value={form.floatShares}
                 onChange={(event) =>
-                  updateForm("floatAdjustedMarketCap", event.target.value)
+                  updateForm("floatShares", event.target.value)
                 }
-                placeholder="Manual USD assumption"
+                placeholder="Manual shares assumption"
               />
               <span className="mt-1 block text-xs leading-5 text-muted">
                 Denominator for float absorption.
@@ -432,8 +508,8 @@ export function PassiveFlowDashboard({
           </div>
 
           {!validation.ok ? (
-            <div className="mt-5 rounded border border-[#f08a8a]/60 bg-[#3a1414]/40 p-4">
-              <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#ffb3b3]">
+            <div className="mt-5 rounded border border-[var(--danger)] bg-[var(--danger-soft)] p-4">
+              <p className="font-mono text-xs uppercase tracking-[0.18em] text-[var(--danger)]">
                 Validation errors
               </p>
               <ul className="mt-2 list-inside list-disc text-sm leading-6 text-muted">
@@ -451,22 +527,34 @@ export function PassiveFlowDashboard({
               label: "estimated passive demand",
               value: output.estimatedPassiveDemand,
               note: result
-                ? `Shows the ${primaryScenarioLabel} under these assumptions.`
+                ? `Signed dollar ${primaryScenarioLabel} using target minus current weight.`
                 : "Scenario estimate after valid inputs.",
             },
             {
-              label: "days of average dollar volume",
+              label: "modeled shares",
+              value: output.passiveFlowShares,
+              note: result
+                ? "Signed share count from modeled dollars divided by price."
+                : "Share estimate after valid inputs.",
+            },
+            {
+              label: "days of average share volume",
               value: output.daysToTrade,
               note: result
-                ? `${result.daysToTradeSeverity} heuristic liquidity-pressure label.`
+                ? `${result.daysToTradeSeverity} heuristic share-liquidity label.`
                 : "Liquidity-pressure indicator after valid inputs.",
+            },
+            {
+              label: "days of average dollar volume",
+              value: output.dollarVolumeDaysToTrade,
+              note: "Alternate dollar-volume liquidity scale from the same scenario.",
             },
             {
               label: "float absorption",
               value: output.floatAbsorption,
               note: result
-                ? `${result.floatAbsorptionSeverity} heuristic float-absorption label.`
-                : "Share of float-adjusted market cap after valid inputs.",
+                ? `${result.floatAbsorptionSeverity} heuristic float-share absorption label.`
+                : "Share of float shares after valid inputs.",
             },
             {
               label: "selected scenario type",
@@ -481,7 +569,7 @@ export function PassiveFlowDashboard({
           ].map((metric) => (
             <article
               key={metric.label}
-              className="rounded-lg border border-border bg-surface-2 p-5"
+              className="iil-panel-muted p-5"
             >
               <p className="text-sm font-medium text-muted">{metric.label}</p>
               <p className="mt-3 break-words font-mono text-2xl font-semibold tracking-normal">
@@ -493,8 +581,8 @@ export function PassiveFlowDashboard({
         </div>
       </section>
 
-      <section className="min-w-0 rounded-lg border border-border bg-surface p-5">
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
+      <section className="iil-panel p-5">
+        <p className="iil-eyebrow text-accent">
           Scenario preset table
         </p>
         <h2 className="mt-3 text-xl font-semibold">Preset weight scenarios</h2>
@@ -503,8 +591,8 @@ export function PassiveFlowDashboard({
           simplified, non-predictive liquidity-pressure heuristics, not trading
           advice.
         </p>
-        <div className="mt-5 max-w-full overflow-x-auto">
-          <table className="min-w-[920px] border-collapse text-left text-sm">
+        <div className="iil-table-frame mt-5">
+          <table className="min-w-[1160px] border-collapse text-left text-sm">
             <caption className="sr-only">
               Preset modeled flow magnitude scenarios using manual numeric
               assumptions and the current proxy context status.
@@ -516,7 +604,13 @@ export function PassiveFlowDashboard({
                   Modeled flow magnitude
                 </th>
                 <th className="px-3 py-3 text-right font-medium">
-                  Days of average dollar volume
+                  Modeled shares
+                </th>
+                <th className="px-3 py-3 text-right font-medium">
+                  Days of share volume
+                </th>
+                <th className="px-3 py-3 text-right font-medium">
+                  Days of dollar volume
                 </th>
                 <th className="px-3 py-3 text-right font-medium">
                   Float absorption %
@@ -531,7 +625,9 @@ export function PassiveFlowDashboard({
                     weightPercent,
                     weight: weightPercent / 100,
                     estimatedPassiveDemand: Number.NaN,
+                    passiveFlowShares: Number.NaN,
                     daysToTrade: Number.NaN,
+                    dollarVolumeDaysToTrade: Number.NaN,
                     floatAbsorption: Number.NaN,
                     daysToTradeSeverity: "Low" as const,
                     floatAbsorptionSeverity: "Low" as const,
@@ -539,7 +635,9 @@ export function PassiveFlowDashboard({
               ).map((row) => {
                 const formatted = formatPassiveFlowOutput({
                   estimatedPassiveDemand: row.estimatedPassiveDemand,
+                  passiveFlowShares: row.passiveFlowShares,
                   daysToTrade: row.daysToTrade,
+                  dollarVolumeDaysToTrade: row.dollarVolumeDaysToTrade,
                   floatAbsorption: row.floatAbsorption,
                 });
                 const severity = scenarioRows.length
@@ -555,7 +653,13 @@ export function PassiveFlowDashboard({
                       {formatted.estimatedPassiveDemand}
                     </td>
                     <td className="px-3 py-3 text-right font-mono text-xs">
+                      {formatted.passiveFlowShares}
+                    </td>
+                    <td className="px-3 py-3 text-right font-mono text-xs">
                       {formatted.daysToTrade}
+                    </td>
+                    <td className="px-3 py-3 text-right font-mono text-xs">
+                      {formatted.dollarVolumeDaysToTrade}
                     </td>
                     <td className="px-3 py-3 text-right font-mono text-xs">
                       {formatted.floatAbsorption}
@@ -573,14 +677,22 @@ export function PassiveFlowDashboard({
             </tbody>
           </table>
         </div>
-        <div className="mt-4 grid gap-2 rounded border border-border bg-surface-2 p-4 text-xs leading-5 text-muted sm:grid-cols-2 lg:grid-cols-4">
+        <div className="iil-panel-muted mt-4 grid gap-2 p-4 text-xs leading-5 text-muted sm:grid-cols-2 lg:grid-cols-4">
           <p>
             <span className="text-foreground">Numeric assumptions:</span> manual
             user input.
           </p>
           <p>
+            <span className="text-foreground">Source/citation:</span> manual
+            assumption entry.
+          </p>
+          <p>
             <span className="text-foreground">Proxy context:</span>{" "}
             {dataStatus.statusLabel}.
+          </p>
+          <p>
+            <span className="text-foreground">Snapshot/import date:</span> not
+            applicable unless proxy context is selected.
           </p>
           <p>
             <span className="text-foreground">Calculated:</span>{" "}
@@ -595,8 +707,8 @@ export function PassiveFlowDashboard({
 
       <PassiveFlowCharts rows={scenarioRows} canDisplay={scenarioRows.length > 0} />
 
-      <section className="rounded-lg border border-border bg-surface p-5">
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
+      <section className="iil-panel p-5">
+        <p className="iil-eyebrow text-accent">
           Interpretation
         </p>
         <h2 className="mt-3 text-xl font-semibold">
@@ -605,11 +717,16 @@ export function PassiveFlowDashboard({
         <div className="mt-3 grid gap-3 text-sm leading-6 text-muted">
           <p>
             Higher days-to-trade means the modeled demand is large relative to
-            normal liquidity under the average daily dollar volume assumption.
+            normal liquidity under the average daily share-volume assumption.
           </p>
           <p>
-            Higher float absorption means the modeled demand is large relative
-            to available float under the float-adjusted market cap assumption.
+            Dollar-volume days-to-trade is shown as an alternate liquidity
+            scale using the same modeled dollar flow.
+          </p>
+          <p>
+            Higher float absorption means the modeled share count is large
+            relative to available float shares under the stated float-share
+            assumption.
           </p>
           <p>
             These metrics are pressure indicators, not price predictions.
@@ -619,8 +736,8 @@ export function PassiveFlowDashboard({
         </div>
       </section>
 
-      <section className="rounded-lg border border-border bg-surface p-5">
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
+      <section className="iil-panel p-5">
+        <p className="iil-eyebrow text-accent">
           Assumptions and provenance
         </p>
         <h2 className="mt-3 text-xl font-semibold">
@@ -654,6 +771,14 @@ export function PassiveFlowDashboard({
             </dd>
           </div>
           <div>
+            <dt className="text-muted">Current index weight</dt>
+            <dd className="mt-1 font-mono text-xs">
+              {form.currentIndexWeightPercent
+                ? `${form.currentIndexWeightPercent}%`
+                : "0% for new inclusion"}
+            </dd>
+          </div>
+          <div>
             <dt className="text-muted">Hypothetical index weight</dt>
             <dd className="mt-1 font-mono text-xs">
               {form.indexWeightPercent
@@ -678,15 +803,27 @@ export function PassiveFlowDashboard({
             </dd>
           </div>
           <div>
+            <dt className="text-muted">Price</dt>
+            <dd className="mt-1 font-mono text-xs">
+              {form.price || "Not provided"}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-muted">Average daily share volume</dt>
+            <dd className="mt-1 font-mono text-xs">
+              {form.averageDailyVolume || "Not provided"}
+            </dd>
+          </div>
+          <div>
             <dt className="text-muted">Average daily dollar volume</dt>
             <dd className="mt-1 font-mono text-xs">
               {form.averageDailyDollarVolume || "Not provided"}
             </dd>
           </div>
           <div>
-            <dt className="text-muted">Float-adjusted market cap</dt>
+            <dt className="text-muted">Float shares</dt>
             <dd className="mt-1 font-mono text-xs">
-              {form.floatAdjustedMarketCap || "Not provided"}
+              {form.floatShares || "Not provided"}
             </dd>
           </div>
           <div>
@@ -704,7 +841,7 @@ export function PassiveFlowDashboard({
         </dl>
 
         {dataStatus.selectedSnapshot ? (
-          <div className="mt-5 rounded border border-warning/40 bg-warning/10 p-4 text-sm leading-6 text-muted">
+          <div className="iil-warning mt-5 p-4 text-sm leading-6 text-muted">
             <p className="font-mono text-xs uppercase tracking-[0.18em] text-warning">
               Proxy snapshot context
             </p>
@@ -720,7 +857,7 @@ export function PassiveFlowDashboard({
               .
             </p>
             <dl className="mt-3 grid gap-3 sm:grid-cols-3">
-              <div className="rounded border border-warning/30 bg-background/40 p-3">
+              <div className="rounded border border-warning/30 bg-surface/70 p-3">
                 <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-warning">
                   Freshness
                 </dt>
@@ -729,7 +866,7 @@ export function PassiveFlowDashboard({
                   {dataStatus.selectedSnapshot.freshness.label}
                 </dd>
               </div>
-              <div className="rounded border border-warning/30 bg-background/40 p-3">
+              <div className="rounded border border-warning/30 bg-surface/70 p-3">
                 <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-warning">
                   Stored total
                 </dt>
@@ -737,7 +874,7 @@ export function PassiveFlowDashboard({
                   {formatOptionalPercent(dataStatus.selectedSnapshot.totalWeight)}
                 </dd>
               </div>
-              <div className="rounded border border-warning/30 bg-background/40 p-3">
+              <div className="rounded border border-warning/30 bg-surface/70 p-3">
                 <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-warning">
                   Computed total
                 </dt>
@@ -765,12 +902,12 @@ export function PassiveFlowDashboard({
               {dataStatus.selectedSnapshot.sourceLimitationNote}
             </p>
             <p className="mt-2">
-              This proxy context does not provide AUM, liquidity, float, or
-              market-cap assumptions for the model.
+              This proxy context does not provide AUM, liquidity, price, or
+              float-share assumptions for the model.
             </p>
           </div>
         ) : (
-          <p className="mt-5 rounded border border-border bg-surface-2 p-4 text-sm leading-6 text-muted">
+          <p className="iil-panel-muted mt-5 p-4 text-sm leading-6 text-muted">
             Manual assumption mode is active. No database proxy snapshot is used
             as calculation input.
           </p>
@@ -790,10 +927,10 @@ export function PassiveFlowDashboard({
         </div>
       </section>
 
-      <section className="rounded-lg border border-border bg-surface p-5">
+      <section className="iil-panel p-5">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
           <div>
-            <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
+            <p className="iil-eyebrow text-accent">
               Formula notes
             </p>
             <h2 className="mt-3 text-xl font-semibold">Formula notes</h2>
@@ -812,11 +949,11 @@ export function PassiveFlowDashboard({
         </div>
         <div className="mt-5 grid gap-4 lg:grid-cols-2">
           {[
-            "estimated_passive_demand = tracking_AUM * index_weight",
-            "days_to_trade = estimated_passive_demand / average_daily_dollar_volume",
-            "float_absorption = estimated_passive_demand / float_adjusted_market_cap",
-            "reweighting_demand = tracking_AUM * abs(new_weight - old_weight)",
-            "exit_pressure = tracking_AUM * old_weight",
+            "passive_flow_dollars = tracked_assets * (target_weight - current_weight)",
+            "passive_flow_shares = passive_flow_dollars / price",
+            "days_to_trade = abs(passive_flow_shares) / average_daily_volume",
+            "dollar_volume_days = abs(passive_flow_dollars) / average_daily_dollar_volume",
+            "float_absorption = passive_flow_shares / float_shares",
           ].map((formula) => (
             <pre
               key={formula}

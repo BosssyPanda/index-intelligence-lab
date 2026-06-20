@@ -185,6 +185,15 @@ describe("holdings import metadata validation", () => {
     expect(validation.errors.join(" ")).toMatch(/indexCode/i);
   });
 
+  it("rejects non-holdings source types for snapshot imports", () => {
+    const validation = validateImportMetadata({
+      ...validMetadata,
+      sourceType: "official_methodology",
+    });
+
+    expect(validation.errors.join(" ")).toMatch(/Invalid option/i);
+  });
+
   it("rejects invalid snapshotDate calendar values", () => {
     const validation = validateImportMetadata({
       ...validMetadata,

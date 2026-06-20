@@ -1,4 +1,6 @@
 import ReactMarkdown, { type Components } from "react-markdown";
+import { ResearchPanel } from "@/components/design/research-panel";
+import { MotionReveal } from "@/components/motion/motion-reveal";
 import type { ResearchPost } from "@/lib/research";
 import { LimitationBox } from "@/components/research/limitation-box";
 import { RelatedToolLinks } from "@/components/research/related-tool-links";
@@ -11,15 +13,15 @@ type ResearchPostLayoutProps = {
 
 const markdownComponents: Components = {
   h2: ({ children }) => (
-    <h2 className="mt-10 text-2xl font-semibold tracking-normal">
+    <h2 className="mt-12 text-2xl font-semibold tracking-normal text-foreground">
       {children}
     </h2>
   ),
   p: ({ children }) => (
-    <p className="mt-4 text-sm leading-7 text-muted sm:text-base">{children}</p>
+    <p className="mt-5 text-base leading-8 text-muted">{children}</p>
   ),
   ul: ({ children }) => (
-    <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-7 text-muted sm:text-base">
+    <ul className="mt-5 list-disc space-y-2 pl-5 text-base leading-8 text-muted">
       {children}
     </ul>
   ),
@@ -39,16 +41,16 @@ const markdownComponents: Components = {
 export function ResearchPostLayout({ post }: ResearchPostLayoutProps) {
   return (
     <article>
-      <section className="border-b border-border bg-surface/40 px-4 py-12 sm:px-6 lg:px-8">
-        <div className="mx-auto flex max-w-7xl flex-col gap-5">
+      <section className="border-b border-border bg-surface/65 px-4 py-12 sm:px-6 lg:px-8">
+        <MotionReveal className="mx-auto flex max-w-7xl flex-col gap-5">
           <div className="flex flex-wrap items-center gap-3">
             <ResearchStatusBadge status={post.status} />
-            <span className="font-mono text-xs uppercase tracking-[0.16em] text-muted">
+            <span className="iil-eyebrow text-muted">
               {post.date} · {post.readingTime}
             </span>
           </div>
           <div>
-            <p className="font-mono text-xs uppercase tracking-[0.24em] text-accent">
+            <p className="iil-eyebrow text-accent">
               Research note
             </p>
             <h1 className="mt-4 max-w-4xl text-4xl font-semibold tracking-normal sm:text-5xl">
@@ -58,38 +60,38 @@ export function ResearchPostLayout({ post }: ResearchPostLayoutProps) {
               {post.subtitle}
             </p>
           </div>
-          <p className="max-w-4xl rounded border border-border bg-surface p-4 text-sm leading-6 text-muted">
+          <p className="iil-panel-muted max-w-4xl p-4 text-sm leading-6 text-muted">
             {post.summary}
           </p>
           <div className="flex flex-wrap gap-2">
             {post.tags.map((tag) => (
               <span
                 key={tag}
-                className="rounded border border-border bg-surface-2 px-2 py-1 text-xs text-muted"
+                className="rounded-[var(--radius-sm)] border border-border bg-surface-2 px-2 py-1 text-xs text-muted"
               >
                 {tag}
               </span>
             ))}
           </div>
-        </div>
+        </MotionReveal>
       </section>
 
       <div className="mx-auto grid max-w-7xl gap-6 px-4 py-10 sm:px-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:px-8">
-        <div className="min-w-0 rounded-lg border border-border bg-surface p-6">
+        <ResearchPanel className="min-w-0 p-6 sm:p-8">
           <ReactMarkdown components={markdownComponents}>
             {post.body}
           </ReactMarkdown>
-        </div>
+        </ResearchPanel>
         <aside className="grid h-fit gap-5">
-          <section className="rounded-lg border border-border bg-surface p-5">
-            <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
+          <ResearchPanel>
+            <p className="iil-eyebrow text-accent">
               Related tools
             </p>
             <h2 className="mt-3 text-xl font-semibold">Continue the analysis</h2>
             <div className="mt-4">
               <RelatedToolLinks tools={post.relatedTools} />
             </div>
-          </section>
+          </ResearchPanel>
           <LimitationBox
             tone="warning"
             title="Post limitation note"
@@ -101,10 +103,10 @@ export function ResearchPostLayout({ post }: ResearchPostLayoutProps) {
         </div>
         <footer
           aria-label="Research note disclaimer"
-          className="rounded-lg border border-warning/40 bg-warning/10 p-5 lg:col-span-2"
+          className="iil-warning p-5 lg:col-span-2"
         >
           <div className="max-w-4xl">
-            <p className="font-mono text-xs uppercase tracking-[0.2em] text-warning">
+            <p className="iil-eyebrow text-warning">
               Not investment advice
             </p>
             <p className="mt-3 text-sm leading-6 text-muted">

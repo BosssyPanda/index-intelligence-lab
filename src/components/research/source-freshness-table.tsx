@@ -1,3 +1,5 @@
+import { DataTableFrame } from "@/components/design/data-table-frame";
+
 type SourceFreshnessRow = {
   source: string;
   policy: string;
@@ -10,7 +12,7 @@ type SourceFreshnessTableProps = {
 
 export function SourceFreshnessTable({ rows }: SourceFreshnessTableProps) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-border bg-surface">
+    <DataTableFrame minWidth="720px">
       <table className="min-w-full border-collapse text-left text-sm">
         <thead className="bg-surface-2 text-xs uppercase tracking-[0.16em] text-muted">
           <tr>
@@ -29,6 +31,6 @@ export function SourceFreshnessTable({ rows }: SourceFreshnessTableProps) {
           ))}
         </tbody>
       </table>
-    </div>
+    </DataTableFrame>
   );
 }

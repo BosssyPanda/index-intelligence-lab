@@ -1,4 +1,5 @@
 import type { MethodologyDataSource } from "@/lib/methodology";
+import { DataTableFrame } from "@/components/design/data-table-frame";
 import { DataSourceCard } from "@/components/research/data-source-card";
 import { LimitationBox } from "@/components/research/limitation-box";
 
@@ -19,8 +20,8 @@ export function DataSourceTable({ sources }: DataSourceTableProps) {
 
   return (
     <div className="space-y-5">
-      <div className="hidden overflow-x-auto rounded-lg border border-border bg-surface lg:block">
-        <table className="min-w-[1180px] border-collapse text-left text-sm">
+      <DataTableFrame className="hidden lg:block" minWidth="1180px">
+        <table className="w-full border-collapse text-left text-sm">
           <thead className="bg-surface-2 text-xs uppercase tracking-[0.16em] text-muted">
             <tr>
               <th className="px-4 py-3 font-medium">Name</th>
@@ -55,7 +56,7 @@ export function DataSourceTable({ sources }: DataSourceTableProps) {
                       Link
                     </a>
                   ) : (
-                  <span className="text-muted">Not provided</span>
+                    <span className="text-muted">Not provided</span>
                   )}
                 </td>
                 <td className="max-w-[260px] px-4 py-4 text-muted">
@@ -68,7 +69,7 @@ export function DataSourceTable({ sources }: DataSourceTableProps) {
             ))}
           </tbody>
         </table>
-      </div>
+      </DataTableFrame>
       <div className="grid gap-4 lg:hidden">
         {sources.map((source) => (
           <DataSourceCard key={source.id} source={source} />

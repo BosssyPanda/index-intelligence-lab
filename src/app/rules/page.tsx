@@ -1,3 +1,4 @@
+import { ResearchPanel } from "@/components/design/research-panel";
 import { LimitationWarning } from "@/components/research/limitation-warning";
 import { PageHeader } from "@/components/research/page-header";
 import { SourceNote } from "@/components/research/source-note";
@@ -18,12 +19,14 @@ export default function RulesPage() {
       <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-10 sm:px-6 lg:px-8">
         <div className="grid gap-5 md:grid-cols-2">
           {ruleCards.map((index) => (
-            <article
+            <ResearchPanel
+              as="article"
               key={index.name}
-              className="flex flex-col gap-5 rounded-lg border border-border bg-surface p-5"
+              tone="elevated"
+              className="flex flex-col gap-5"
             >
               <div>
-                <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted">
+                <p className="iil-eyebrow text-muted">
                   {index.family}
                 </p>
                 <h2 className="mt-3 text-2xl font-semibold">{index.name}</h2>
@@ -41,7 +44,7 @@ export default function RulesPage() {
               <p className="border-t border-border pt-4 text-sm leading-6 text-muted">
                 {index.limitation}
               </p>
-            </article>
+            </ResearchPanel>
           ))}
         </div>
         <LimitationWarning

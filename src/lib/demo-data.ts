@@ -116,7 +116,7 @@ export const concentrationMetrics = [
     label: "HHI",
     value: "Demo 0.078",
     description: "Mock concentration score using squared weights.",
-    note: "Formula implementation and unit tests come in a later phase.",
+    note: "Formula implementation and unit tests are part of the V1 dashboard.",
   },
   {
     label: "Effective Number of Stocks",
@@ -144,7 +144,7 @@ export const researchDrafts = [
   "Is the S&P 500 Still Diversified?",
   "Why Price Weighting Makes the Dow Structurally Weird",
   "Nasdaq-100 vs S&P 500: Same Mega-Caps, Different Rules",
-  "Russell Reconstitution and Predictable Passive Trading Pressure",
+  "Russell Reconstitution and Modeled Liquidity Pressure",
   "Mega-Cap IPOs and the Passive Flow Problem",
 ];
 

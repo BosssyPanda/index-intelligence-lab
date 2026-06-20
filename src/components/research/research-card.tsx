@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ResearchPanel } from "@/components/design/research-panel";
 import type { ResearchPost } from "@/lib/research";
 import { RelatedToolLinks } from "@/components/research/related-tool-links";
 import { ResearchStatusBadge } from "@/components/research/research-status-badge";
@@ -9,7 +10,11 @@ type ResearchCardProps = {
 
 export function ResearchCard({ post }: ResearchCardProps) {
   return (
-    <article className="flex min-h-80 flex-col justify-between gap-6 rounded-lg border border-border bg-surface p-5">
+    <ResearchPanel
+      as="article"
+      tone="elevated"
+      className="flex min-h-80 flex-col justify-between gap-6 transition duration-200 hover:-translate-y-0.5 hover:border-border-strong hover:shadow-[var(--shadow-lift)]"
+    >
       <div className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center gap-2">
           <ResearchStatusBadge status={post.status} />
@@ -27,7 +32,7 @@ export function ResearchCard({ post }: ResearchCardProps) {
           {post.tags.map((tag) => (
             <span
               key={tag}
-              className="rounded border border-border bg-surface-2 px-2 py-1 text-xs text-muted"
+              className="rounded-[var(--radius-sm)] border border-border bg-surface-2 px-2 py-1 text-xs text-muted"
             >
               {tag}
             </span>
@@ -39,17 +44,17 @@ export function ResearchCard({ post }: ResearchCardProps) {
           </p>
           <RelatedToolLinks tools={post.relatedTools} />
         </div>
-        <p className="rounded border border-warning/40 bg-warning/10 p-3 text-xs leading-5 text-muted">
+        <p className="rounded-[var(--radius-md)] border border-warning/35 bg-[var(--warning-soft)] p-3 text-xs leading-5 text-muted">
           {post.limitationNote}
         </p>
       </div>
       <Link
         href={`/research/${post.slug}`}
         aria-label={`Read research note: ${post.title}`}
-        className="w-fit rounded border border-accent/40 bg-accent-soft px-3 py-2 text-sm font-medium text-accent transition hover:bg-accent-soft/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="w-fit border border-accent/35 bg-accent-soft px-3 py-2 text-sm font-medium text-accent transition hover:border-accent hover:bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         Read research note
       </Link>
-    </article>
+    </ResearchPanel>
   );
 }

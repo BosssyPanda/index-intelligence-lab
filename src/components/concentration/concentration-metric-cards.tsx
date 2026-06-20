@@ -1,3 +1,4 @@
+import { MetricPanel } from "@/components/design/metric-panel";
 import type { ConcentrationDashboardData } from "@/lib/concentration-data";
 import {
   formatCount,
@@ -16,6 +17,12 @@ export function ConcentrationMetricCards({ data }: ConcentrationMetricCardsProps
       : data.isSynthetic
         ? "Synthetic"
         : "Snapshot";
+  const badgeTone =
+    data.status === "invalid_snapshot"
+      ? "danger"
+      : data.isSynthetic
+        ? "warning"
+        : "accent";
   const blockedValue = "Needs review";
   const metrics = [
     {
@@ -60,25 +67,16 @@ export function ConcentrationMetricCards({ data }: ConcentrationMetricCardsProps
   ];
 
   return (
-    <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+    <section className="grid w-full max-w-full min-w-0 gap-4 md:grid-cols-2 xl:grid-cols-3">
       {metrics.map((metric) => (
-        <article
+        <MetricPanel
           key={metric.label}
-          className="rounded-lg border border-border bg-surface-2 p-5"
-        >
-          <div className="flex items-start justify-between gap-3">
-            <p className="text-sm font-medium text-muted">{metric.label}</p>
-            <span className="rounded border border-accent/30 bg-accent-soft px-2 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-accent">
-              {badge}
-            </span>
-          </div>
-          <p className="mt-3 font-mono text-3xl font-semibold tracking-normal">
-            {metric.value}
-          </p>
-          <p className="mt-3 text-sm leading-6 text-muted">
-            {metric.description}
-          </p>
-        </article>
+          label={metric.label}
+          value={metric.value}
+          description={metric.description}
+          badge={badge}
+          badgeTone={badgeTone}
+        />
       ))}
     </section>
   );

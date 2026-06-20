@@ -32,10 +32,10 @@ function statusClass(status: AdminStatusLevel | SnapshotFreshnessStatus | Weight
   }
 
   if (status === "missing" || status === "stale" || status === "invalid") {
-    return "border-[#f08a8a]/60 bg-[#3a1414]/40 text-[#ffb3b3]";
+    return "border-[var(--danger)] bg-[var(--danger-soft)] text-[var(--danger)]";
   }
 
-  return "border-warning/40 bg-warning/10 text-warning";
+  return "border-warning/35 bg-[var(--warning-soft)] text-warning";
 }
 
 function formatWeight(percent: number | null) {
@@ -49,11 +49,11 @@ function yesNo(value: boolean) {
 export function AdminDashboard({ status }: AdminDashboardProps) {
   return (
     <div>
-      <section className="border-b border-border bg-surface/40 px-4 py-12 sm:px-6 lg:px-8">
+      <section className="border-b border-border bg-surface/65 px-4 py-12 sm:px-6 lg:px-8">
         <div className="mx-auto flex max-w-7xl flex-col gap-5">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
             <div>
-              <p className="font-mono text-xs uppercase tracking-[0.24em] text-accent">
+              <p className="iil-eyebrow text-accent">
                 Local admin
               </p>
               <h1 className="mt-4 max-w-4xl text-4xl font-semibold tracking-normal sm:text-5xl">
@@ -72,7 +72,7 @@ export function AdminDashboard({ status }: AdminDashboardProps) {
               Logout
             </Link>
           </div>
-          <div className="rounded border border-warning/40 bg-warning/10 p-4 text-sm leading-6 text-muted">
+          <div className="iil-warning p-4 text-sm leading-6 text-muted">
             Local-first/admin-only area. This is basic local V1 protection, not
             a public multi-user account system. Add stronger production auth
             before any public multi-user deployment.
@@ -82,7 +82,7 @@ export function AdminDashboard({ status }: AdminDashboardProps) {
 
       <div className="mx-auto grid max-w-7xl gap-6 px-4 py-10 sm:px-6 lg:px-8">
         {!status.databaseOk ? (
-          <section className="rounded-lg border border-[#f08a8a]/60 bg-[#3a1414]/40 p-5 text-sm leading-6 text-[#ffd0d0]">
+          <section className="iil-danger p-5 text-sm leading-6 text-[var(--danger)]">
             <h2 className="text-lg font-semibold text-foreground">
               Database status failed closed
             </h2>
@@ -95,8 +95,8 @@ export function AdminDashboard({ status }: AdminDashboardProps) {
           </section>
         ) : null}
 
-        <section className="rounded-lg border border-border bg-surface p-5">
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
+        <section className="iil-panel p-5">
+          <p className="iil-eyebrow text-accent">
             V1 audit
           </p>
           <h2 className="mt-3 text-xl font-semibold">V1 readiness</h2>
@@ -104,7 +104,7 @@ export function AdminDashboard({ status }: AdminDashboardProps) {
             {status.readinessChecklist.map((item) => (
               <article
                 key={item.label}
-                className="rounded border border-border bg-surface-2 p-4"
+                className="iil-panel-muted p-4"
               >
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <h3 className="font-semibold">{item.label}</h3>
@@ -122,9 +122,9 @@ export function AdminDashboard({ status }: AdminDashboardProps) {
 
         <section
           aria-label="Snapshot status overview"
-          className="rounded-lg border border-border bg-surface p-5"
+          className="iil-panel p-5"
         >
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
+          <p className="iil-eyebrow text-accent">
             Active HoldingSnapshot records
           </p>
           <h2 className="mt-3 text-xl font-semibold">Snapshot status overview</h2>
@@ -133,7 +133,7 @@ export function AdminDashboard({ status }: AdminDashboardProps) {
             Stale, missing, or incomplete metadata remains visible for review.
           </p>
           {status.activeSnapshots.length > 0 ? (
-            <div className="mt-5 max-w-full overflow-x-auto">
+            <div className="iil-table-frame mt-5">
               <table className="min-w-[1480px] border-collapse text-left text-sm">
                 <thead className="border-b border-border text-xs uppercase tracking-[0.16em] text-muted">
                   <tr>
@@ -236,7 +236,7 @@ export function AdminDashboard({ status }: AdminDashboardProps) {
                           </p>
                         ) : null}
                         {snapshot.holdingWeightErrors.length > 0 ? (
-                          <p className="mt-2 max-w-[220px] text-xs leading-5 text-[#ffb3b3]">
+                          <p className="mt-2 max-w-[220px] text-xs leading-5 text-[var(--danger)]">
                             {snapshot.holdingWeightErrors.join(" ")}
                           </p>
                         ) : null}
@@ -246,7 +246,7 @@ export function AdminDashboard({ status }: AdminDashboardProps) {
                           className={`rounded border px-2 py-1 font-mono text-[11px] uppercase tracking-[0.14em] ${
                             snapshot.isPrimaryDashboardSnapshot
                               ? "border-accent/40 bg-accent-soft text-accent"
-                              : "border-warning/40 bg-warning/10 text-warning"
+                              : "border-warning/35 bg-[var(--warning-soft)] text-warning"
                           }`}
                         >
                           {snapshot.isPrimaryDashboardSnapshot ? "primary" : "secondary"}
@@ -257,7 +257,7 @@ export function AdminDashboard({ status }: AdminDashboardProps) {
                           className={`rounded border px-2 py-1 font-mono text-[11px] uppercase tracking-[0.14em] ${
                             snapshot.v1Eligible
                               ? "border-accent/40 bg-accent-soft text-accent"
-                              : "border-warning/40 bg-warning/10 text-warning"
+                              : "border-warning/35 bg-[var(--warning-soft)] text-warning"
                           }`}
                         >
                           {snapshot.v1Eligible ? "eligible" : "review"}
@@ -272,15 +272,15 @@ export function AdminDashboard({ status }: AdminDashboardProps) {
               </table>
             </div>
           ) : (
-            <div className="mt-5 rounded border border-warning/40 bg-warning/10 p-4 text-sm leading-6 text-muted">
+            <div className="iil-warning mt-5 p-4 text-sm leading-6 text-muted">
               No active holdings snapshots are available.
             </div>
           )}
         </section>
 
         <div className="grid gap-6 lg:grid-cols-[1fr_0.9fr]">
-          <section className="rounded-lg border border-border bg-surface p-5">
-            <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
+          <section className="iil-panel p-5">
+            <p className="iil-eyebrow text-accent">
               Freshness policy
             </p>
             <h2 className="mt-3 text-xl font-semibold">Data freshness policy</h2>
@@ -288,7 +288,7 @@ export function AdminDashboard({ status }: AdminDashboardProps) {
               {freshnessPolicy.map(([label, detail]) => (
                 <div
                   key={label}
-                  className="rounded border border-border bg-surface-2 p-4"
+                  className="iil-panel-muted p-4"
                 >
                   <h3 className="font-semibold">{label}</h3>
                   <p className="mt-2 text-sm leading-6 text-muted">{detail}</p>
@@ -297,8 +297,8 @@ export function AdminDashboard({ status }: AdminDashboardProps) {
             </div>
           </section>
 
-          <section className="rounded-lg border border-border bg-surface p-5">
-            <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
+          <section className="iil-panel p-5">
+            <p className="iil-eyebrow text-accent">
               Missing data warnings
             </p>
             <h2 className="mt-3 text-xl font-semibold">Warnings</h2>
@@ -317,8 +317,8 @@ export function AdminDashboard({ status }: AdminDashboardProps) {
         </div>
 
         <div className="grid gap-6 lg:grid-cols-[0.8fr_1fr]">
-          <section className="rounded-lg border border-border bg-surface p-5">
-            <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
+          <section className="iil-panel p-5">
+            <p className="iil-eyebrow text-accent">
               Navigation
             </p>
             <h2 className="mt-3 text-xl font-semibold">Quick links</h2>
@@ -335,8 +335,8 @@ export function AdminDashboard({ status }: AdminDashboardProps) {
             </div>
           </section>
 
-          <section className="rounded-lg border border-warning/40 bg-warning/10 p-5">
-            <p className="font-mono text-xs uppercase tracking-[0.2em] text-warning">
+          <section className="iil-warning p-5">
+            <p className="iil-eyebrow text-warning">
               Admin notes
             </p>
             <h2 className="mt-3 text-xl font-semibold">V1 protection boundary</h2>

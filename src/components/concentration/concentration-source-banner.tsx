@@ -1,3 +1,5 @@
+import { ResearchPanel } from "@/components/design/research-panel";
+import { SourceBadge } from "@/components/design/source-badge";
 import type { ConcentrationDashboardData } from "@/lib/concentration-data";
 import { ETF_PROXY_SNAPSHOT_LABEL } from "@/lib/data-policy";
 
@@ -17,30 +19,33 @@ export function ConcentrationSourceBanner({
   ];
 
   return (
-    <section className="rounded-lg border border-border bg-surface p-5">
+    <ResearchPanel>
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-        <div>
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
+        <div className="min-w-0">
+          <p className="font-mono text-xs uppercase tracking-[0.16em] text-accent">
             Source and limitation
           </p>
-          <h2 className="mt-3 text-xl font-semibold">{data.source.name}</h2>
-          <p className="mt-2 text-sm leading-6 text-muted">
+          <h2 className="mt-3 break-words text-xl font-semibold">
+            {data.source.name}
+          </h2>
+          <p className="mt-2 break-words text-sm leading-6 text-muted">
             {data.source.limitationNote}
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex min-w-0 flex-wrap gap-2">
           {flags.map((flag) => (
-            <span
+            <SourceBadge
               key={flag}
-              className="rounded border border-accent/30 bg-accent-soft px-2 py-1 font-mono text-[11px] uppercase tracking-[0.14em] text-accent"
+              proxy={flag.includes("Proxy") || flag.includes("Synthetic")}
+              official={flag.includes("Official-data")}
             >
               {flag}
-            </span>
+            </SourceBadge>
           ))}
         </div>
       </div>
       {data.provenanceWarnings.length > 0 ? (
-        <div className="mt-5 rounded border border-warning/40 bg-warning/10 p-4">
+        <div className="iil-warning mt-5 p-4">
           <p className="font-mono text-xs uppercase tracking-[0.18em] text-warning">
             Provenance review warning
           </p>
@@ -52,7 +57,7 @@ export function ConcentrationSourceBanner({
         </div>
       ) : null}
       {data.source.isProxyData ? (
-        <div className="mt-5 rounded border border-warning/40 bg-warning/10 p-4 text-sm leading-6 text-muted">
+        <div className="iil-warning mt-5 p-4 text-sm leading-6 text-muted">
           <p className="font-mono text-xs uppercase tracking-[0.18em] text-warning">
             ETF proxy caveat
           </p>
@@ -65,13 +70,15 @@ export function ConcentrationSourceBanner({
         </div>
       ) : null}
       <dl className="mt-5 grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
-        <div>
+        <div className="min-w-0">
           <dt className="text-muted">Source type</dt>
-          <dd className="mt-1 font-mono text-xs">{data.source.sourceType}</dd>
+          <dd className="mt-1 break-all font-mono text-xs">
+            {data.source.sourceType}
+          </dd>
         </div>
-        <div>
+        <div className="min-w-0">
           <dt className="text-muted">Citation label</dt>
-          <dd className="mt-1 font-mono text-xs text-accent">
+          <dd className="mt-1 break-all font-mono text-xs text-accent">
             {data.source.citationLabel}
           </dd>
         </div>
@@ -83,23 +90,23 @@ export function ConcentrationSourceBanner({
           <dt className="text-muted">Import date</dt>
           <dd className="mt-1">{data.source.importDate}</dd>
         </div>
-        <div>
+        <div className="min-w-0">
           <dt className="text-muted">Publisher</dt>
-          <dd className="mt-1">{data.source.publisher}</dd>
+          <dd className="mt-1 break-words">{data.source.publisher}</dd>
         </div>
-        <div>
+        <div className="min-w-0">
           <dt className="text-muted">Reliability tier</dt>
-          <dd className="mt-1">{data.source.reliabilityTier}</dd>
+          <dd className="mt-1 break-words">{data.source.reliabilityTier}</dd>
         </div>
-        <div>
+        <div className="min-w-0">
           <dt className="text-muted">Access type</dt>
-          <dd className="mt-1">{data.source.accessType}</dd>
+          <dd className="mt-1 break-words">{data.source.accessType}</dd>
         </div>
-        <div>
+        <div className="min-w-0">
           <dt className="text-muted">Source URL</dt>
           <dd className="mt-1">
             {data.source.url ? (
-              <a className="text-accent underline" href={data.source.url}>
+              <a className="break-all text-accent underline" href={data.source.url}>
                 Source link
               </a>
             ) : (
@@ -114,6 +121,6 @@ export function ConcentrationSourceBanner({
           <p className="mt-2">{data.source.sourceLimitationNote}</p>
         ) : null}
       </div>
-    </section>
+    </ResearchPanel>
   );
 }

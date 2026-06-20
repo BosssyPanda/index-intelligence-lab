@@ -21,10 +21,18 @@ type SectorConcentrationChartProps = {
 export function SectorConcentrationChart({
   data,
 }: SectorConcentrationChartProps) {
+  const tooltipStyle = {
+    background: "var(--surface)",
+    border: "1px solid var(--border)",
+    borderRadius: "var(--radius-md)",
+    color: "var(--foreground)",
+    boxShadow: "var(--shadow-subtle)",
+  };
+
   if (!data.canDisplayMetrics) {
     return (
-      <section className="rounded-lg border border-warning/40 bg-warning/10 p-5">
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-warning">
+      <section className="iil-warning p-5">
+        <p className="iil-eyebrow text-warning">
           Sector concentration
         </p>
         <h2 className="mt-3 text-xl font-semibold">
@@ -46,8 +54,8 @@ export function SectorConcentrationChart({
 
   if (data.sectors.length === 0) {
     return (
-      <section className="rounded-lg border border-warning/40 bg-warning/10 p-5">
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-warning">
+      <section className="iil-warning p-5">
+        <p className="iil-eyebrow text-warning">
           Sector concentration
         </p>
         <h2 className="mt-3 text-xl font-semibold">Sector data unavailable</h2>
@@ -66,7 +74,7 @@ export function SectorConcentrationChart({
   }
 
   return (
-    <section className="rounded-lg border border-border bg-surface p-5">
+    <section className="iil-panel p-5">
       <h2 className="text-xl font-semibold">Sector concentration</h2>
       <p className="mt-2 text-sm leading-6 text-muted">
         Sector weights are grouped only when the snapshot includes sector
@@ -78,13 +86,13 @@ export function SectorConcentrationChart({
           statusLabel={data.statusLabel}
         />
       </div>
-      <div className="mt-5 h-72 min-h-72 w-full">
+      <div className="mt-5 h-72 min-h-72 w-full min-w-0 overflow-hidden">
         <ResponsiveContainer width="100%" height={288} minWidth={0}>
           <BarChart data={data.sectors} margin={{ left: 0, right: 8 }}>
-            <CartesianGrid stroke="rgba(143,161,181,0.18)" vertical={false} />
+            <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
             <XAxis
               dataKey="sector"
-              stroke="#8fa1b5"
+              stroke="var(--chart-axis)"
               tickLine={false}
               interval={0}
               angle={-20}
@@ -92,14 +100,14 @@ export function SectorConcentrationChart({
               height={72}
             />
             <YAxis
-              stroke="#8fa1b5"
+              stroke="var(--chart-axis)"
               tickLine={false}
               tickFormatter={(value) => formatPercent(Number(value), 0)}
               label={{
                 value: "% of basket",
                 angle: -90,
                 position: "insideLeft",
-                fill: "#8fa1b5",
+                fill: "var(--chart-axis)",
               }}
             />
             <Legend
@@ -112,17 +120,12 @@ export function SectorConcentrationChart({
                 formatPercent(Number(value), 2),
                 "Sector weight (% of basket)",
               ]}
-              contentStyle={{
-                background: "#0f141c",
-                border: "1px solid #263241",
-                borderRadius: 8,
-                color: "#eef3f8",
-              }}
+              contentStyle={tooltipStyle}
             />
             <Bar
               dataKey="weight"
               name="Sector weight (% of basket)"
-              fill="#67e8d2"
+              fill="var(--chart-primary)"
               radius={[4, 4, 0, 0]}
             />
           </BarChart>

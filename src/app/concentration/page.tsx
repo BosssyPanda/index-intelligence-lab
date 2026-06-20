@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { ResearchPanel } from "@/components/design/research-panel";
+import { StatusBadge } from "@/components/design/status-badge";
+import { MotionReveal } from "@/components/motion/motion-reveal";
 import { ConcentrationInterpretationBox } from "@/components/concentration/concentration-interpretation-box";
 import { ConcentrationMetricCards } from "@/components/concentration/concentration-metric-cards";
 import { ConcentrationSourceBanner } from "@/components/concentration/concentration-source-banner";
@@ -40,10 +43,10 @@ function FormulaReferenceSection() {
   ];
 
   return (
-    <section className="rounded-lg border border-border bg-surface p-5">
+    <ResearchPanel>
       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div>
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
+          <p className="iil-eyebrow text-accent">
             Formulas
           </p>
           <h2 className="mt-3 text-xl font-semibold">Formula reference</h2>
@@ -63,7 +66,7 @@ function FormulaReferenceSection() {
         {formulas.map((formula) => (
           <article
             key={formula.name}
-            className="rounded border border-border bg-surface-2 p-4"
+            className="rounded-[var(--radius-md)] border border-border bg-surface-2 p-4"
           >
             <h3 className="font-semibold">{formula.name}</h3>
             <pre className="mt-3 overflow-x-auto rounded border border-border bg-background p-3 font-mono text-xs leading-5 text-accent">
@@ -73,7 +76,7 @@ function FormulaReferenceSection() {
           </article>
         ))}
       </div>
-    </section>
+    </ResearchPanel>
   );
 }
 
@@ -82,20 +85,20 @@ export default async function ConcentrationPage() {
 
   return (
     <div>
-      <section className="border-b border-border bg-surface/40 px-4 py-12 sm:px-6 lg:px-8">
-        <div className="mx-auto flex max-w-7xl flex-col gap-5">
+      <section className="border-b border-border bg-surface/65 px-4 py-12 sm:px-6 lg:px-8">
+        <MotionReveal className="mx-auto flex max-w-7xl flex-col gap-5">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
             <div>
-              <p className="font-mono text-xs uppercase tracking-[0.24em] text-accent">
+              <p className="iil-eyebrow text-accent">
                 Flagship model
               </p>
               <h1 className="mt-4 max-w-4xl text-4xl font-semibold tracking-normal sm:text-5xl">
                 Concentration Risk Dashboard
               </h1>
             </div>
-            <span className="w-fit rounded border border-accent/30 bg-accent-soft px-3 py-2 font-mono text-xs uppercase tracking-[0.16em] text-accent">
+            <StatusBadge tone={data.status === "invalid_snapshot" ? "danger" : data.isSynthetic ? "warning" : "accent"}>
               {data.statusLabel}
-            </span>
+            </StatusBadge>
           </div>
           <p className="max-w-3xl text-base leading-7 text-muted sm:text-lg">
             Measures whether a broad index behaves like a diversified portfolio
@@ -103,18 +106,18 @@ export default async function ConcentrationPage() {
             snapshot date, and limitation note.
           </p>
           {data.warning ? (
-            <div className="rounded border border-warning/40 bg-warning/10 p-4 text-sm leading-6 text-muted">
+            <div className="iil-warning p-4 text-sm leading-6 text-muted">
               {data.warning}
             </div>
           ) : null}
-        </div>
+        </MotionReveal>
       </section>
 
-      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-10 sm:px-6 lg:px-8">
+      <div className="mx-auto grid w-full max-w-7xl min-w-0 gap-6 px-4 py-10 sm:px-6 lg:px-8">
         <ConcentrationSourceBanner data={data} />
         <ConcentrationMetricCards data={data} />
         <ConcentrationInterpretationBox data={data} />
-        <div className="grid gap-6 xl:grid-cols-2">
+        <div className="grid min-w-0 gap-6 xl:grid-cols-2">
           <WeightDistributionChart data={data} />
           <CumulativeWeightChart data={data} />
         </div>

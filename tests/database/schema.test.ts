@@ -220,5 +220,17 @@ describe("Phase 2 validation utilities", () => {
     expect(validateNoBannedFinanceLanguage("This is the winner.").ok).toBe(
       false,
     );
+    expect(validateNoBannedFinanceLanguage("The stock will go up.").ok).toBe(
+      false,
+    );
+    expect(validateNoBannedFinanceLanguage("It will enter the index.").ok).toBe(
+      false,
+    );
+    expect(validateNoBannedFinanceLanguage("This is guaranteed inclusion.").ok).toBe(
+      false,
+    );
+    expect(validateNoBannedFinanceLanguage("Exact passive demand is known.").ok).toBe(
+      false,
+    );
   });
 });
